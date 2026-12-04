@@ -25,9 +25,10 @@ const toneClass: Record<string, string> = {
 
 function toneOf(b: Bucket): keyof typeof toneClass {
   if (b.present === 0 || b.availability === null) return "nodata";
-  if (b.availability >= 99.9) return "ok";
-  if (b.availability >= 99) return "warn";
-  return "bad";
+  // red is reserved for an actual incident; lost slots without one are amber
+  if (b.incidents > 0) return "bad";
+  if (b.availability < 99.9) return "warn";
+  return "ok";
 }
 
 function toBuckets(days: DayStat[]): Bucket[] {

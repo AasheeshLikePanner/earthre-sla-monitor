@@ -9,82 +9,70 @@ export function MonthlySlaTable({
   monthly: MonthlyRow[];
   serviceNames: Record<string, string>;
 }) {
+  const months = [...new Set(monthly.map((m) => m.month))].sort();
+  const services = [...new Set(monthly.map((m) => m.service_id))].sort();
+  const cell = new Map(monthly.map((m) => [`${m.service_id}|${m.month}`, m]));
+
   return (
-    <section className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+    <section className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-5">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[14px] font-semibold">
           Monthly SLA{" "}
-          <span className="font-normal text-text-3">
-            (billing view · whole upload)
-          </span>
+          <span className="font-normal text-text-3">(billing view · whole upload)</span>
         </h2>
-        <span className="text-[11px] text-text-3">
-          credit tiers modelled on AWS EC2
-        </span>
+        <span className="text-[11px] text-text-3">credit tiers modelled on AWS EC2</span>
       </div>
       {monthly.length === 0 ? (
-        <p className="py-6 text-center text-[13px] text-text-3">
-          No monthly rows.
-        </p>
+        <p className="py-6 text-center text-[13px] text-text-3">No monthly rows.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[13px]">
             <caption className="sr-only">
-              Monthly availability, coverage and credit tier for the whole
-              upload. Partial months are provisional.
+              Monthly availability and credit tier per service for the whole upload. Partial
+              months are provisional.
             </caption>
             <thead>
               <tr className="border-b border-border text-left text-[11px] text-text-2">
                 <th scope="col" className="py-2 pr-3 font-medium">Service</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Month</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Availability</th>
-                <th scope="col" className="py-2 pr-3 font-medium">Breach</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Credit</th>
-                <th scope="col" className="py-2 font-medium">Status</th>
+                {months.map((m) => (
+                  <th key={m} scope="col" className="py-2 pr-3 font-medium">{fmtMonth(m)}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {monthly.map((m) => (
-                <tr
-                  key={`${m.service_id}-${m.month}`}
-                  className="border-b border-border last:border-0"
-                >
-                  <td className="whitespace-nowrap py-2.5 pr-3">
-                    {serviceNames[m.service_id] ?? m.service_id}
-                  </td>
-                  <td className="num whitespace-nowrap py-2.5 pr-3 text-text-2">
-                    {fmtMonth(m.month)}
-                  </td>
-                  <td className="num py-2.5 pr-3 text-right font-medium">
-                    {fmtPct(m.availability_pct)}
-                  </td>
-                  <td className="py-2.5 pr-3">
-                    {m.availability_pct === null ? (
-                      <Badge tone="muted">No data</Badge>
-                    ) : m.breach ? (
-                      <Badge tone="bad">Breach</Badge>
-                    ) : (
-                      <Badge tone="ok">Met</Badge>
-                    )}
-                  </td>
-                  <td className="num py-2.5 pr-3 text-right">
-                    {m.availability_pct === null ? "—" : `${m.credit_pct}%`}
-                  </td>
-                  <td className="py-2.5">
-                    {m.provisional ? (
-                      <Badge
-                        tone="warn"
-                        className="relative whitespace-nowrap"
-                        title={`Provisional · ${m.coverage_pct.toFixed(1)}% of month observed`}
-                      >
-                        Provisional ·{" "}
-                        <span className="num">{m.coverage_pct.toFixed(1)}%</span>
-                        <span className="sr-only"> of month observed</span>
-                      </Badge>
-                    ) : (
-                      <Badge tone="muted">Final</Badge>
-                    )}
-                  </td>
+              {services.map((id) => (
+                <tr key={id} className="border-b border-border last:border-0">
+                  <th scope="row" className="whitespace-nowrap py-3 pr-3 text-left font-medium">
+                    {serviceNames[id] ?? id}
+                  </th>
+                  {months.map((mo) => {
+                    const m = cell.get(`${id}|${mo}`);
+                    if (!m || m.availability_pct === null) {
+                      return <td key={mo} className="py-3 pr-3 text-text-3">—</td>;
+                    }
+                    return (
+                      <td key={mo} className="py-3 pr-3 align-top">
+                        <div className="num font-medium">{fmtPct(m.availability_pct)}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          {m.breach ? (
+                            <Badge tone="bad">{m.credit_pct}% credit</Badge>
+                          ) : (
+                            <Badge tone="ok">Met</Badge>
+                          )}
+                          {m.provisional ? (
+                            <Badge
+                              tone="warn"
+                              title={`Provisional · ${m.coverage_pct.toFixed(1)}% of month observed`}
+                            >
+                              <span className="num">{Math.round(m.coverage_pct)}%</span>
+                              <span className="sr-only"> of month observed, provisional</span>
+                              <span aria-hidden> seen</span>
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

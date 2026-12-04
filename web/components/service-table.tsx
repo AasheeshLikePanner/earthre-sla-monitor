@@ -78,7 +78,7 @@ export function ServiceTable({
               <tr key={s.service_id} className="border-b border-border last:border-0">
                 <td className="min-w-0 py-4 pr-3" data-label="Service">
                   <div className="flex items-center gap-2 truncate font-medium" title={s.name}>
-                    {tone === "ok" ? <CheckCircle2 className="size-4 shrink-0 text-ok" aria-hidden /> : tone === "warn" ? <AlertTriangle className="size-4 shrink-0 text-warn" aria-hidden /> : tone === "bad" ? <XCircle className="size-4 shrink-0 text-bad" aria-hidden /> : null}
+                    {s.incident_count > 0 ? <XCircle className="size-4 shrink-0 text-bad" aria-hidden /> : tone === "ok" ? <CheckCircle2 className="size-4 shrink-0 text-ok" aria-hidden /> : tone === "muted" ? null : <AlertTriangle className="size-4 shrink-0 text-warn" aria-hidden />}
                     {s.name}
                   </div>
                   <div className="truncate pl-6 font-mono text-[11px] text-text-3" title={s.service_id}>
@@ -99,7 +99,7 @@ export function ServiceTable({
                     )}
                   </span>
                   <div className="mt-1">
-                    <Badge tone={tone}>
+                    <Badge tone={s.incident_count > 0 ? "bad" : tone === "bad" ? "warn" : tone}>
                       {s.availability_pct === null
                         ? "No data"
                         : s.availability_pct < 99.9
@@ -132,13 +132,13 @@ export function ServiceTable({
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-3">
         <span className="inline-flex items-center gap-1">
-          <i className="size-1.5 rounded-full bg-ok" aria-hidden /> ≥99.9%
+          <i className="size-1.5 rounded-full bg-ok" aria-hidden /> healthy (≥99.9%)
         </span>
         <span className="inline-flex items-center gap-1">
-          <i className="size-1.5 rounded-full bg-warn" aria-hidden /> ≥99%
+          <i className="size-1.5 rounded-full bg-warn" aria-hidden /> downtime, no incident
         </span>
         <span className="inline-flex items-center gap-1">
-          <i className="size-1.5 rounded-full bg-bad" aria-hidden /> &lt;99%
+          <i className="size-1.5 rounded-full bg-bad" aria-hidden /> incident
         </span>
         <span className="inline-flex items-center gap-1">
           <i className="size-1.5 rounded-full bg-nodata" aria-hidden /> no data

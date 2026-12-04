@@ -10,7 +10,7 @@ import { LogsSkeleton, StatsSkeleton } from "@/components/skeletons";
 import { StatsSection } from "@/components/stats-section";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UploadNotFound } from "@/components/upload-not-found";
-import { getUpload, listUploads } from "@/lib/data";
+import { getUpload, listUploadNames } from "@/lib/data";
 import { fmtInt, utcDate } from "@/lib/format";
 import { parseDashboardParams } from "@/lib/params";
 
@@ -54,11 +54,10 @@ export default async function DashboardPage({ params, searchParams }: Props) {
     { id: upload.id, filename: upload.filename },
   ];
   try {
-    const list = await listUploads(20);
     const seen = new Set(uploads.map((u) => u.id));
-    for (const u of list) {
+    for (const u of await listUploadNames()) {
       if (!seen.has(u.id)) {
-        uploads.push({ id: u.id, filename: u.filename });
+        uploads.push(u);
         seen.add(u.id);
       }
     }
@@ -115,11 +114,11 @@ export default async function DashboardPage({ params, searchParams }: Props) {
               </div>
             ) : null}
 
-            <Suspense fallback={<StatsSkeleton />}>
+            <Suspense key={`s-${canonical}`} fallback={<StatsSkeleton />}>
               <StatsSection upload={upload} params={p} />
             </Suspense>
 
-            <Suspense fallback={<LogsSkeleton />}>
+            <Suspense key={`l-${canonical}`} fallback={<LogsSkeleton />}>
               <LogsSection upload={upload} params={p} serviceNames={names} canonical={canonical} />
             </Suspense>
 

@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { db } from "./supabase";
 import type { DashboardParams } from "./params";
 import type {
@@ -35,28 +37,61 @@ export async function getNewestUploadId(): Promise<string | null> {
   return data?.id ?? null;
 }
 
-export async function getUpload(id: string): Promise<Upload | null> {
+// Uploads never change once ingested (identity = sha256 of the bytes), so
+// per-id reads are cached for an hour and de-duplicated within a request.
+const fetchUpload = unstable_cache(
+  async (id: string): Promise<Upload | null> => {
+    const { data, error } = await db()
+      .from("uploads")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as Upload | null) ?? null;
+  },
+  ["upload"],
+  { revalidate: 3600 },
+);
+
+export const getUpload = cache(async (id: string): Promise<Upload | null> => {
   if (!UUID.test(id)) return null;
-  const { data, error } = await db()
-    .from("uploads")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  return (data as Upload | null) ?? null;
-}
+  return fetchUpload(id);
+});
+
+/** Just names for the upload switcher: tiny payload, short TTL so new uploads appear. */
+export const listUploadNames = unstable_cache(
+  async (): Promise<{ id: string; filename: string }[]> => {
+    const { data, error } = await db()
+      .from("uploads")
+      .select("id,filename")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as { id: string; filename: string }[];
+  },
+  ["upload-names"],
+  { revalidate: 15, tags: ["uploads"] },
+);
+
+const fetchStats = unstable_cache(
+  async (uploadId: string, fromISO: string, toISO: string): Promise<DashboardStats> => {
+    const { data, error } = await db().rpc("dashboard_stats", {
+      p_upload: uploadId,
+      p_from: fromISO,
+      p_to: toISO,
+    });
+    if (error) throw new Error(error.message);
+    return data as DashboardStats;
+  },
+  ["stats"],
+  { revalidate: 3600 },
+);
 
 export async function getStats(
   upload: Upload,
   params: DashboardParams,
 ): Promise<DashboardStats> {
-  const { data, error } = await db().rpc("dashboard_stats", {
-    p_upload: upload.id,
-    p_from: params.fromISO,
-    p_to: params.toISO,
-  });
-  if (error) throw new Error(error.message);
-  const stats = data as DashboardStats;
+  const stats = await fetchStats(upload.id, params.fromISO, params.toISO);
   if (!params.service) return stats;
   const services = stats.services.filter((s) => s.service_id === params.service);
   const service = services[0];
@@ -133,7 +168,13 @@ function applyFilters(q: any, upload: Upload, params: DashboardParams): any {
   return q;
 }
 
-export async function getLogs(
+export function getLogs(upload: Upload, params: DashboardParams): Promise<LogsResult> {
+  return unstable_cache(() => queryLogs(upload, params), ["logs", upload.id, JSON.stringify(params)], {
+    revalidate: 3600,
+  })();
+}
+
+async function queryLogs(
   upload: Upload,
   params: DashboardParams,
 ): Promise<LogsResult> {
