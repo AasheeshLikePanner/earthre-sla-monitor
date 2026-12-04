@@ -1,26 +1,328 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg: #161616;
+  --surface-1: #1a1a1a;
+  --surface-2: #212121;
+  --surface-3: #292929;
+  --border: #272727;
+  --border-strong: #3a3a3a;
+  --text-1: #ededed;
+  --text-2: #a3a3a3;
+  --text-3: #8a8a8a;
+  --ok: #3fcf8e;
+  --ok-bg: rgb(74 222 128 / 0.12);
+  --warn: #fbbf24;
+  --warn-bg: rgb(251 191 36 / 0.12);
+  --bad: #f0716f;
+  --bad-bg: rgb(248 113 113 / 0.12);
+  --nodata: #3a3a3a;
+  --focus: #60a5fa;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-nodata: var(--nodata);
+  --color-focus: var(--focus);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background: var(--bg);
+  color: var(--text-1);
+}
+
+/* soft ambient glow behind the header; the base stays #161616 */
+body {
+  background-image:
+    radial-gradient(900px 360px at 50% -140px, rgb(255 255 255 / 0.045), transparent 70%);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+}
+
+/* sticky glass header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background: rgb(22 22 22 / 0.78) !important;
+}
+
+/* cards: hairline top highlight + soft depth */
+.bg-surface-1.rounded-\[14px\],
+section .rounded-\[14px\],
+.rounded-\[14px\] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+/* uptime bars: calmer, pill-shaped, subtle depth */
+[role="group"][aria-label^="Uptime"] button {
+  border-radius: 3px !important;
+  opacity: 0.9;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  [role="group"][aria-label^="Uptime"] button:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+[role="group"][aria-label^="Uptime"] button.bg-ok { background: color-mix(in srgb, var(--ok) 72%, var(--bg)); }
+
+/* KPI values get a hint of tone */
+.num { letter-spacing: -0.03em; }
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--border);
+}
+
+::selection {
+  background: rgb(96 165 250 / 0.28);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button,
+[role="button"],
+a,
+input,
+select,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- motion: collapse (measured height, exit faster than enter) ---------- */
+@keyframes collapsible-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+@keyframes collapsible-up {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+.collapsible-content {
+  overflow: hidden;
+}
+.collapsible-content[data-state="open"] {
+  animation: collapsible-down 200ms var(--ease-out);
+}
+.collapsible-content[data-state="closed"] {
+  animation: collapsible-up 150ms var(--ease-out);
+}
+[data-instant] .collapsible-content {
+  animation: none !important;
+}
+
+/* --- Radix select / tooltip motion -------------------------------------- */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.select-content[data-state="open"] {
+  animation: pop-in 160ms var(--ease-out);
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+.select-content[data-state="closed"] {
+  animation: fade-in 100ms ease reverse;
+}
+.tooltip-content[data-state="delayed-open"] {
+  animation: pop-in 125ms var(--ease-out);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+.tooltip-content[data-state="instant-open"] { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-content[data-state="open"],
+  .collapsible-content[data-state="closed"] {
+    animation: fade-in 120ms ease !important;
+    height: auto !important;
+  }
+  .select-content,
+  .tooltip-content,
+  button {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- scrollbars ---------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+
+/* --- inputs -------------------------------------------------------------- */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
+}
+
+/* Native date inputs should never zoom on iOS. */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* --- logs table ---------------------------------------------------------- */
+.logs-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.logs-table th,
+.logs-table td {
+  padding: 6px 12px;
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+}
+.logs-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.logs-table td:last-child { white-space: normal; }
+.logs-table tbody tr {
+  border-bottom: 1px solid var(--border);
+}
+.logs-table tbody tr:hover {
+  background: var(--surface-2);
+}
+.logs-table tbody tr.expanded {
+  background: var(--surface-2);
+}
+.logs-table .row-btn {
+  cursor: pointer;
+}
+.logs-table .row-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+  .logs-table th:first-child,
+  .logs-table td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--surface-1);
+    z-index: 1;
+  }
+  .logs-table tbody tr:hover td:first-child {
+    background: var(--surface-2);
+  }
+}
+
+@media (max-width: 639px) {
+  .service-table thead {
+    display: none;
+  }
+  .service-table,
+  .service-table tbody,
+  .service-table tr,
+  .service-table td {
+    display: block;
+    width: 100%;
+  }
+  .service-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+    row-gap: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    padding: 16px;
+    background: var(--surface-1);
+  }
+  .service-table td {
+    border: 0;
+    min-width: 0;
+    padding: 0;
+  }
+  .service-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-2);
+    font-size: 11px;
+  }
+  .service-table td:nth-child(1)::before,
+  .service-table td:nth-child(3)::before { display: none; }
+  .service-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .service-table td:nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
+  .service-table td:nth-child(n+4) { text-align: left; }
+}
+
+/* Hover states only on devices that actually hover. */
+@media (hover: hover) and (pointer: fine) {
+  .hoverable:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* uptime bar variants: plain media query so every browser agrees */
+.up-desktop { display: none; }
+.up-mobile { display: block; }
+@media (min-width: 640px) {
+  .up-desktop { display: flex; }
+  .up-mobile { display: none; }
 }

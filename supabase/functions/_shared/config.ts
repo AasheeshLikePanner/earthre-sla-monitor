@@ -14,7 +14,8 @@ export const CREDIT_TIERS = [
 export const DEGRADED_MULTIPLIER = 3.0;
 export const INCIDENT_MAX_GAP_SLOTS = 2;
 export const INCIDENT_MIN_BAD_SLOTS = 4;
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+// A near-5 MiB ingest exceeded the deployed free-tier worker resource limit.
+export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 export const MAX_ROWS = 100_000;
 export const HIGH_REJECT_RATE = 0.5;
 export const MIN_TS = Date.UTC(2000, 0, 1);

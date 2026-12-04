@@ -352,10 +352,6 @@ function scanRecords(text: string): { records: RawRecord[]; blankLines: number }
   return { records: out, blankLines };
 }
 
-function allFieldsBlank(fields: string[]): boolean {
-  return fields.every((f) => f.trim() === "");
-}
-
 // ---------------------------------------------------------------------------
 // Pipeline
 // ---------------------------------------------------------------------------
@@ -370,7 +366,7 @@ export function runPipeline(
   if (bytes.length > MAX_UPLOAD_BYTES) {
     return fail(
       "file_too_large",
-      `File is larger than the ${MAX_UPLOAD_BYTES / 1024 / 1024} MB limit.`,
+      `File is larger than the ${MAX_UPLOAD_BYTES / 1024 / 1024} MiB limit.`,
     );
   }
   if (bytes.length === 0) return fail("file_empty", "The file is empty.");
@@ -447,28 +443,44 @@ export function runPipeline(
     (h) => h !== "" && !(REQUIRED_COLUMNS as readonly string[]).includes(h),
   );
 
-  // Parse the whole file. A quote error on a data row must only reject that
-  // row, so fall back to a tolerant line-by-line parse in that case.
+  // Parse the whole file. If one row is malformed, retain already-scanned
+  // complete records (including quoted multiline fields) during recovery.
   let records: string[][];
   let lines: number[];
   const scan = scanRecords(text);
   const scanned = scan.records;
+  let recoveryBlankLines = 0;
   try {
     records = parse(text);
     if (records.length !== scanned.length) throw new Error("line mapping");
     lines = scanned.map((r) => r.line);
   } catch {
-    const fallback = parseLineByLine(text);
-    if (fallback.error) return fallback.error;
-    records = fallback.records;
-    lines = fallback.lines;
+    records = [];
+    lines = [];
+    for (const record of scanned) {
+      try {
+        const parsed = parse(record.raw);
+        if (parsed.length !== 1) throw new Error("invalid record");
+        records.push(parsed[0]);
+        lines.push(record.line);
+      } catch {
+        const fallback = parseLineByLine(record.raw);
+        for (let i = 0; i < fallback.records.length; i++) {
+          records.push(fallback.records[i]);
+          lines.push(record.line + fallback.lines[i] - 1);
+        }
+        recoveryBlankLines += record.raw.split("\n").filter((line) => line === "").length;
+      }
+    }
   }
 
   if (records.length === 0) {
     return fail("file_empty", "The file has no header row.");
   }
 
-  const dataRows = records.length - 1;
+  const physicalLines = text.split("\n");
+  const isBlankLine = (line: number) => (physicalLines[line - 1] ?? "").trim() === "";
+  const dataRows = lines.slice(1).filter((line) => !isBlankLine(line)).length;
   if (dataRows > MAX_ROWS) {
     return fail(
       "too_many_rows",
@@ -483,13 +495,13 @@ export function runPipeline(
   const col = (name: RequiredColumn) => index.get(name)!;
 
   const recordsOut: CheckRecord[] = [];
-  let blankLines = scan.blankLines;
+  let blankLines = scan.blankLines + recoveryBlankLines;
 
   for (let r = 1; r < records.length; r++) {
     const fields = records[r];
     const line = lines[r];
 
-    if (allFieldsBlank(fields)) {
+    if (isBlankLine(line)) {
       blankLines++;
       continue;
     }
@@ -653,7 +665,6 @@ export function runPipeline(
           outcome === "up" &&
           latency !== null &&
           base !== null &&
-          base !== 0 &&
           latency > DEGRADED_MULTIPLIER * base
         ) {
           outcome = "degraded";

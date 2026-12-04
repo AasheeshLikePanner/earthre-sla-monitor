@@ -1,0 +1,40 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useTransition,
+  type ReactNode,
+} from "react";
+
+interface NavState {
+  pending: boolean;
+  navigate: (url: string) => void;
+}
+
+const NavContext = createContext<NavState>({
+  pending: false,
+  navigate: () => {},
+});
+
+export function NavProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const navigate = useCallback(
+    (url: string) => {
+      startTransition(() => router.push(url));
+    },
+    [router],
+  );
+  return (
+    <NavContext.Provider value={{ pending, navigate }}>
+      {children}
+    </NavContext.Provider>
+  );
+}
+
+export function useNav(): NavState {
+  return useContext(NavContext);
+}

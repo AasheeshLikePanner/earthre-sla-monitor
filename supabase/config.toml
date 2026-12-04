@@ -1,0 +1,9 @@
+# Supabase CLI config (minimal). The ingest function is the trust boundary:
+# it caps size/rows and uses parameterized SQL, so JWT verification is off.
+project_id = "sla-monitor"
+
+[functions.ingest]
+verify_jwt = false
+
+[functions.ingest.environment]
+# ALLOWED_ORIGIN is set in the dashboard/secrets; defaults to * in code.

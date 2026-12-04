@@ -230,8 +230,8 @@ Deno.test("E-02: header only -> no_valid_rows", () => {
   assertEquals(runErr(`${H}\n`).error.code, "no_valid_rows");
 });
 
-Deno.test("E-03: >5 MB -> file_too_large", () => {
-  const big = new Uint8Array(5 * 1024 * 1024 + 1).fill(65);
+Deno.test("E-03: >2 MiB -> file_too_large", () => {
+  const big = new Uint8Array(2 * 1024 * 1024 + 1).fill(65);
   assertEquals(runErr(big).error.code, "file_too_large");
 });
 
@@ -301,6 +301,14 @@ Deno.test("E-16: blank lines are skipped and counted", () => {
   assertEquals(res.report.blank_lines, 2);
 });
 
+Deno.test("a row of empty CSV fields is rejected, not a blank line", () => {
+  const result = run(doc(row(), ",,,,,,,"));
+  assertEquals(result.report.blank_lines, 0);
+  assertEquals(result.report.rows_total, 2);
+  assertEquals(result.records[1].disposition, "rejected");
+  hasFlag(result.records[1], "missing_service");
+});
+
 Deno.test("E-17: quoted comma is one field", () => {
   const rec = one(doc(row({ agent: '"agent, 1"' })));
   assertEquals(rec.agent, "agent, 1");
@@ -311,6 +319,20 @@ Deno.test("E-18: unbalanced quote rejects only that row", () => {
   const res = run(csv);
   assertEquals(res.report.dispositions.rejected, 1);
   assertEquals(res.report.dispositions.counted, 2);
+});
+
+Deno.test("a malformed row does not destroy an earlier quoted multiline row", () => {
+  const csv = doc(
+    row({ agent: '"agent\nteam"' }),
+    'svc-a,"oops,2025-05-01T10:15:00Z,200,1,ms,a,r',
+    row({ ts: "2025-05-01T10:30:00Z" }),
+  );
+  const result = run(csv);
+  assertEquals(result.records.map((r) => [r.line, r.disposition, r.agent]), [
+    [2, "counted", "agent\nteam"],
+    [4, "rejected", null],
+    [5, "counted", "agent-1"],
+  ]);
 });
 
 Deno.test("E-19: wrong field count -> rejected column_count_mismatch", () => {
@@ -327,7 +349,7 @@ Deno.test("E-19: wrong field count -> rejected column_count_mismatch", () => {
 Deno.test("E-27: 100,001 rows -> too_many_rows", () => {
   const rows: string[] = [];
   for (let i = 0; i < 100_001; i++) {
-    rows.push("s,n,2025-05-01T10:00:00Z,200,1,ms,a,r");
+    rows.push("s,n,1,200,1,ms,a,r");
   }
   assertEquals(runErr(`${H}\n${rows.join("\n")}\n`).error.code, "too_many_rows");
 });
@@ -509,6 +531,16 @@ Deno.test("E-62: a 3x latency spike becomes degraded", () => {
   const res = run(doc(...rows));
   const spike = res.slots.find((s) => s.slot_ts === "2025-05-01T10:45:00Z")!;
   assertEquals(spike.outcome, "degraded");
+});
+
+Deno.test("a positive latency exceeds a valid zero baseline", () => {
+  const result = run(doc(
+    row({ ts: "2025-05-01T10:00:00Z", lat: "0" }),
+    row({ ts: "2025-05-01T10:15:00Z", lat: "0" }),
+    row({ ts: "2025-05-01T10:30:00Z", lat: "1" }),
+  ));
+  assertEquals(result.report.services[0].baseline_ms, 0);
+  assertEquals(result.slots.map((s) => s.outcome), ["up", "up", "degraded"]);
 });
 
 // ---------------------------------------------------------------------------

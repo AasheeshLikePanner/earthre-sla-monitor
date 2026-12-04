@@ -152,7 +152,7 @@ def process(text, now=None):
             outcome = "down" if down >= up else "up"
             lats = [o["latency_ms"] for o in obs if o["latency_ms"] is not None]
             lat = statistics.median(lats) if lats else None
-            if outcome == "up" and lat is not None and baseline[s] and lat > DEGRADED_MULTIPLIER * baseline[s]:
+            if outcome == "up" and lat is not None and baseline[s] is not None and lat > DEGRADED_MULTIPLIER * baseline[s]:
                 outcome = "degraded"
             slots[(s, t)] = {"outcome": outcome, "latency": lat, "conflict": up > 0 and down > 0}
 
