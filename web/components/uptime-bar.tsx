@@ -92,7 +92,7 @@ export function UptimeBar({
   return (
     <div className="min-w-0">
       <div
-        className="flex h-7 items-stretch gap-[2px]"
+        className={`flex h-7 items-stretch gap-[2px] ${buckets.length === 1 ? "max-w-[88px]" : ""}`}
         role="group"
         aria-label={`Uptime by ${weekly ? "week" : "day"}`}
       >

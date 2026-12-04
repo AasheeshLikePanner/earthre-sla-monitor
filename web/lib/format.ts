@@ -15,7 +15,7 @@ export function fmtPct(v: number | null | undefined, dp = 2): string {
 
 export function fmtLatency(v: number | null | undefined): string {
   if (v === null || v === undefined) return "—";
-  return `${Number.isInteger(v) ? int.format(v) : v.toFixed(3)} ms`;
+  return `${Number.isInteger(v) ? int.format(v) : int.format(Number(v.toFixed(1)))} ms`;
 }
 
 export function fmtBytes(v: number): string {

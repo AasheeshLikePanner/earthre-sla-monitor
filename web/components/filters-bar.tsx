@@ -61,7 +61,7 @@ export function FiltersBar({
             value={params.mode}
             onValueChange={(v) => {
               if (v === "day") go({ mode: "day", to: params.from });
-              else if (v === "range") go({ mode: "range" });
+              else if (v === "range") go({ mode: "range", to: maxDate });
             }}
             className="h-11 gap-0 rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 p-0.5 sm:h-9"
           >
