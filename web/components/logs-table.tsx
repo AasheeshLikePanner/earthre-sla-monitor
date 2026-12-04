@@ -196,7 +196,7 @@ function FragmentRow({
             />
           </div>
           {dim ? (
-            <div className="mt-0.5 text-[10px] text-text-3">{row.disposition}</div>
+            <div className="mt-0.5 text-[12px] text-text-3">{row.disposition}</div>
           ) : null}
         </td>
         <td className="min-w-0">
@@ -204,7 +204,7 @@ function FragmentRow({
             {row.service_name ?? "—"}
           </div>
           <div
-            className="truncate font-mono text-[10px] text-text-3"
+            className="truncate font-mono text-[12px] text-text-3"
             title={row.service_id ?? ""}
           >
             {row.service_id ?? "—"}
@@ -219,7 +219,7 @@ function FragmentRow({
               <span>{fmtLatency(row.latency_ms)}</span>
               {row.flags.includes("latency_seconds_converted") ? (
                 <span
-                  className="rounded-[3px] border border-border px-1 text-[9px] leading-4 text-text-3"
+                  className="rounded-[3px] border border-border px-1 text-[12px] leading-4 text-text-3"
                   title="Seconds converted to milliseconds"
                 >
                   s→ms
@@ -282,7 +282,7 @@ function FragmentRow({
             </div>
             {row.flags.length > 0 ? (
               <div className="mt-2 border-t border-border pt-2">
-                <div className="text-[11px] text-text-2">Flags</div>
+                <div className="text-[12px] text-text-2">Flags</div>
                 <ul className="mt-1 space-y-1">
                   {row.flags.map((f) => (
                     <li key={f} className="text-[12px] text-text-2">
@@ -293,7 +293,7 @@ function FragmentRow({
                 </ul>
               </div>
             ) : null}
-            <div className="mt-2 text-[11px] text-text-3">
+            <div className="mt-2 text-[12px] text-text-3">
               Time shown as{" "}
               {row.slot_ts ? `${fmtLogTime(row.slot_ts)} UTC` : "—"}; local time
               only appears in the hover tooltip.
@@ -316,7 +316,7 @@ function Detail({
 }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] text-text-3">{label}</div>
+      <div className="text-[12px] text-text-3">{label}</div>
       <div
         className={`break-words text-[12px] text-text-1 ${mono ? "font-mono" : ""}`}
       >

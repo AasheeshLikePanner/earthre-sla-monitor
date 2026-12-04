@@ -63,11 +63,11 @@ export function DataQuality({
   return (
     <section className="rounded-[var(--radius-md)] border border-border bg-surface-1 p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[14px] font-semibold">
+        <h2 className="text-[15px] font-semibold tracking-[-0.02em]">
           Data quality{" "}
           <span className="font-normal text-text-3">(whole upload)</span>
         </h2>
-        <span className="num text-[11px] text-text-3">
+        <span className="num text-[12px] text-text-3">
           {fmtInt(report.rows_total)} data rows · {fmtInt(report.blank_lines)} blank
         </span>
       </div>
@@ -79,11 +79,11 @@ export function DataQuality({
             href={x.href}
             className="hoverable rounded-[var(--radius-sm)] border border-border bg-surface-2/50 p-2.5 transition-colors"
           >
-            <div className="text-[11px] text-text-2">{x.label}</div>
+            <div className="text-[12px] text-text-2">{x.label}</div>
             <div className="num mt-0.5 text-[16px] font-semibold">
               {fmtInt(x.count)}
             </div>
-            <div className="mt-1 text-[11px] text-text-3">Show rows →</div>
+            <div className="mt-1 text-[12px] text-text-3">Show rows →</div>
           </Link>
         ))}
       </div>
@@ -125,7 +125,7 @@ export function DataQuality({
                 </span>
                 <Link
                   href={`/uploads/${uploadId}?view=all&flag=${encodeURIComponent(flag)}`}
-                  className="shrink-0 text-[11px] text-text-2 underline decoration-border-strong underline-offset-2 hover:text-text-1"
+                  className="shrink-0 text-[12px] text-text-2 underline decoration-border-strong underline-offset-2 hover:text-text-1"
                 >
                   Show rows
                 </Link>
@@ -148,7 +148,7 @@ export function DataQuality({
         </div>
       ) : null}
 
-      <p className="mt-3 text-[11px] text-text-3">
+      <p className="mt-3 text-[12px] text-text-3">
         {plural(report.rows_total, "row")} read · {plural(report.blank_lines, "blank line")} skipped.
       </p>
     </section>

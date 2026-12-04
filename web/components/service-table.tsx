@@ -60,7 +60,7 @@ export function ServiceTable({
           latency percentiles.
         </caption>
         <thead>
-          <tr className="border-b border-border text-left text-[11px] font-medium text-text-2">
+          <tr className="border-b border-border text-left text-[12px] font-medium text-text-2">
             <th scope="col" className="py-2 pr-3 font-medium">Service</th>
             <th scope="col" className="w-[26%] py-2 pr-3 font-medium">Uptime</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Availability</th>
@@ -81,7 +81,7 @@ export function ServiceTable({
                     {s.incident_count > 0 ? <XCircle className="size-4 shrink-0 text-bad" aria-hidden /> : tone === "ok" ? <CheckCircle2 className="size-4 shrink-0 text-ok" aria-hidden /> : tone === "muted" ? null : <AlertTriangle className="size-4 shrink-0 text-warn" aria-hidden />}
                     {s.name}
                   </div>
-                  <div className="truncate pl-6 font-mono text-[11px] text-text-3" title={s.service_id}>
+                  <div className="truncate pl-6 font-mono text-[12px] text-text-3" title={s.service_id}>
                     {s.service_id}
                   </div>
                 </td>
@@ -110,7 +110,7 @@ export function ServiceTable({
                 </td>
                 <td className="py-4 pr-3" data-label="Error budget">
                   <BudgetBar value={s.budget_used_pct} />
-                  <div className="mt-1 text-[11px] text-text-3">
+                  <div className="mt-1 text-[12px] text-text-3">
                     {fmtDuration(s.error_budget_min)} budget
                   </div>
                 </td>
@@ -130,7 +130,7 @@ export function ServiceTable({
         </tbody>
       </table>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-3">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-text-3">
         <span className="inline-flex items-center gap-1">
           <i className="size-1.5 rounded-full bg-ok" aria-hidden /> healthy (≥99.9%)
         </span>

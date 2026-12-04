@@ -40,8 +40,8 @@ export async function LogsSection({
     >
       <UrlNormalizer canonical={normalized.toString()} />
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
-        <h2 className="text-[14px] font-semibold">Logs</h2>
-        <span className="text-[11px] text-text-3">
+        <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Logs</h2>
+        <span className="text-[12px] text-text-3">
           one row per CSV line · click to expand
         </span>
       </div>

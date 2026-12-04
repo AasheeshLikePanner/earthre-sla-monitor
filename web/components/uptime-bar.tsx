@@ -78,7 +78,7 @@ export function UptimeBar({
   const { navigate } = useNav();
   const buckets = toBuckets(days);
   if (buckets.length === 0) {
-    return <span className="text-[11px] text-text-3">No data in range</span>;
+    return <span className="text-[12px] text-text-3">No data in range</span>;
   }
 
   const weekly = buckets[0]?.weekly ?? false;
@@ -106,7 +106,7 @@ export function UptimeBar({
                 className={`min-w-[2px] flex-1 rounded-[2px] ${toneClass[toneOf(b)]} hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus`}
               />
             </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={8} className="w-max max-w-none rounded-md px-3 py-1.5 text-[11px] leading-4">
+            <TooltipContent side="top" sideOffset={8} className="w-max max-w-none rounded-md px-3 py-1.5 text-[12px] leading-4">
               <div className="flex items-center gap-2.5 whitespace-nowrap">
                 <span className="font-medium text-text-1">{b.label}</span>
                 {b.availability === null ? (
@@ -127,7 +127,7 @@ export function UptimeBar({
         ))}
       </div>
       {weekly ? (
-        <div className="mt-1 text-[10px] text-text-3">
+        <div className="mt-1 text-[12px] text-text-3">
           one segment per week
         </div>
       ) : null}

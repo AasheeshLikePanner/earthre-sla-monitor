@@ -18,8 +18,8 @@ export function IncidentsList({
       className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-5"
     >
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-[14px] font-semibold">Incidents in range</h2>
-        <span className="text-[11px] text-text-3">
+        <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Incidents in range</h2>
+        <span className="text-[12px] text-text-3">
           {plural(incidents.length, "incident")}
         </span>
       </div>
@@ -52,7 +52,7 @@ export function IncidentsList({
                     {fmtDuration(i.duration_min)}
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-3">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-text-3">
                   <span>{plural(i.down_slots, "down slot")}</span>
                   <span>{plural(i.degraded_slots, "slow slot")}</span>
                   <span>peak {fmtLatency(i.peak_latency_ms)}</span>
@@ -60,7 +60,7 @@ export function IncidentsList({
                     href={href}
                     variant="ghost"
                     size="sm"
-                    className="ml-auto h-7 px-2 text-[11px]"
+                    className="ml-auto h-7 px-2 text-[12px]"
                   >
                     View logs
                     <ArrowRight className="size-3" aria-hidden />

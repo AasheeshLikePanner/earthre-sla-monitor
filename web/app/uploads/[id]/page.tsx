@@ -122,7 +122,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
               <LogsSection upload={upload} params={p} serviceNames={names} canonical={canonical} />
             </Suspense>
 
-            <footer className="pb-6 pt-2 text-[11px] leading-5 text-text-3">
+            <footer className="pb-6 pt-2 text-[12px] leading-5 text-text-3">
               Times are UTC. Availability counts up, degraded and down slots;
               missing slots reduce coverage, not availability. A down slot is
               15 minutes.

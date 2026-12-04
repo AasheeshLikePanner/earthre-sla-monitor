@@ -620,7 +620,7 @@ function SuccessCard({
             {parts.join(" · ")}
           </p>
           {r ? (
-            <p className="num mt-1 text-[11px] text-text-3">
+            <p className="num mt-1 text-[12px] text-text-3">
               {fmtPct(
                 r.rows_total > 0 ? (100 * counted) / r.rows_total : 0,
                 1,
@@ -700,7 +700,7 @@ function ErrorCard({
           Choose another file
         </Button>
       </div>
-      <p className="text-[11px] text-text-3">
+      <p className="text-[12px] text-text-3">
         Nothing was saved. The server either rejected the file or could not
         reach the database.
       </p>

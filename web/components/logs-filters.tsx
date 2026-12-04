@@ -45,7 +45,7 @@ export function LogsFilters({
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-4 py-3">
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-text-2">View</span>
+        <span className="text-[12px] text-text-2">View</span>
         <div
           role="group"
           aria-label="Rows to show"
@@ -79,7 +79,7 @@ export function LogsFilters({
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-text-2">Outcome</span>
+        <span className="text-[12px] text-text-2">Outcome</span>
         <SelectBox
           label="Outcome"
           value={params.outcome}
@@ -103,7 +103,7 @@ export function LogsFilters({
       />
 
       {params.flag ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-[11px] text-text-2">
+        <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-[12px] text-text-2">
           flag: {params.flag}
           <button
             type="button"
@@ -117,7 +117,7 @@ export function LogsFilters({
       ) : null}
 
       {params.disposition ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-[11px] text-text-2">
+        <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-[12px] text-text-2">
           {params.disposition} rows
           <button type="button" onClick={() => go({ disposition: "" })} aria-label="Clear disposition filter" className="ml-1 text-text-3 hover:text-text-1">×</button>
         </span>

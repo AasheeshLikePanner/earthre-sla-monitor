@@ -20,7 +20,7 @@ function Kpi({
         {value}
       </div>
       {sub ? (
-        <div className="mt-2 text-[11px] leading-4 text-text-3">{sub}</div>
+        <div className="mt-2 text-[12px] leading-4 text-text-3">{sub}</div>
       ) : null}
     </div>
   );

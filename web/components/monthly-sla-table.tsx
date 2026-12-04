@@ -16,11 +16,11 @@ export function MonthlySlaTable({
   return (
     <section className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-5">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[14px] font-semibold">
+        <h2 className="text-[15px] font-semibold tracking-[-0.02em]">
           Monthly SLA{" "}
           <span className="font-normal text-text-3">(billing view · whole upload)</span>
         </h2>
-        <span className="text-[11px] text-text-3">credit tiers modelled on AWS EC2</span>
+        <span className="text-[12px] text-text-3">credit tiers modelled on AWS EC2</span>
       </div>
       {monthly.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-text-3">No monthly rows.</p>
@@ -32,7 +32,7 @@ export function MonthlySlaTable({
               months are provisional.
             </caption>
             <thead>
-              <tr className="border-b border-border text-left text-[11px] text-text-2">
+              <tr className="border-b border-border text-left text-[12px] text-text-2">
                 <th scope="col" className="py-2 pr-3 font-medium">Service</th>
                 {months.map((m) => (
                   <th key={m} scope="col" className="py-2 pr-3 font-medium">{fmtMonth(m)}</th>

@@ -54,7 +54,7 @@ export function FiltersBar({
     <div className="relative z-30 border-b border-border bg-bg/95 backdrop-blur-xl sm:sticky sm:top-0">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-end gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] text-text-2">Mode</span>
+          <span className="text-[12px] text-text-2">Mode</span>
           <ToggleGroup
             type="single"
             aria-label="Date mode"
@@ -71,7 +71,7 @@ export function FiltersBar({
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="from-date" className="text-[11px] text-text-2">
+          <label htmlFor="from-date" className="text-[12px] text-text-2">
             From
           </label>
           <DatePicker
@@ -85,7 +85,7 @@ export function FiltersBar({
 
         {params.mode === "range" ? (
           <div className="flex flex-col gap-1">
-            <label htmlFor="to-date" className="text-[11px] text-text-2">
+            <label htmlFor="to-date" className="text-[12px] text-text-2">
               To
             </label>
             <DatePicker
@@ -99,7 +99,7 @@ export function FiltersBar({
         ) : null}
 
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-[11px] text-text-2">Service</span>
+          <span className="text-[12px] text-text-2">Service</span>
           <SelectBox
             label="Service"
             value={params.service ?? "all"}
@@ -113,7 +113,7 @@ export function FiltersBar({
         </div>
 
         <div className="ml-auto flex items-center gap-3 pb-2">
-          <span className="text-[11px] text-text-3">times in UTC</span>
+          <span className="text-[12px] text-text-3">times in UTC</span>
           {!isDefault ? (
             <Link
               href={`/uploads/${uploadId}`}
@@ -124,7 +124,7 @@ export function FiltersBar({
           ) : null}
           <span
             aria-live="polite"
-            className={`text-[11px] text-text-3 transition-opacity duration-150 ${
+            className={`text-[12px] text-text-3 transition-opacity duration-150 ${
               pending ? "opacity-100" : "opacity-0"
             }`}
           >
