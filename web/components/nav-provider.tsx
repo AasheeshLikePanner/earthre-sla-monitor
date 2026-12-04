@@ -11,7 +11,7 @@ import {
 
 interface NavState {
   pending: boolean;
-  navigate: (url: string) => void;
+  navigate: (url: string, opts?: { scroll?: boolean }) => void;
 }
 
 const NavContext = createContext<NavState>({
@@ -23,8 +23,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const navigate = useCallback(
-    (url: string) => {
-      startTransition(() => router.push(url));
+    (url: string, opts?: { scroll?: boolean }) => {
+      startTransition(() => router.push(url, { scroll: opts?.scroll ?? true }));
     },
     [router],
   );

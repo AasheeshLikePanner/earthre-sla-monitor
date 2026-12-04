@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useNav } from "./nav-provider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { fmtDay, fmtDuration, fmtPct, plural } from "@/lib/format";
 import type { DayStat } from "@/lib/types";
 
@@ -77,13 +77,6 @@ export function UptimeBar({
 }) {
   const { navigate } = useNav();
   const buckets = toBuckets(days);
-  // one shared tooltip per row: instant, follows the hovered/focused segment
-  const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
-  const show = (i: number, el: HTMLElement) => {
-    const r = el.getBoundingClientRect();
-    setHover({ i, x: r.left + r.width / 2, y: r.top });
-  };
-
   if (buckets.length === 0) {
     return <span className="text-[11px] text-text-3">No data in range</span>;
   }
@@ -93,51 +86,46 @@ export function UptimeBar({
     ? `${b.label}: no scored checks`
     : `${b.label}: ${fmtPct(b.availability, 1)} available, ${fmtDuration(b.downtime)} down, ${plural(b.incidents, "incident")}`;
   const bucketUrl = (b: Bucket) => b.weekly
-    ? `/uploads/${uploadId}?mode=range&from=${b.first}&to=${b.last}&service=${encodeURIComponent(serviceId)}#logs`
-    : `/uploads/${uploadId}?mode=day&from=${b.first}&service=${encodeURIComponent(serviceId)}#logs`;
+    ? `/uploads/${uploadId}?mode=range&from=${b.first}&to=${b.last}&service=${encodeURIComponent(serviceId)}`
+    : `/uploads/${uploadId}?mode=day&from=${b.first}&service=${encodeURIComponent(serviceId)}`;
 
   return (
-    <div className="relative min-w-0">
+    <div className="min-w-0">
       <div
         className={`flex h-7 items-stretch gap-[2px] ${buckets.length === 1 ? "max-w-[88px]" : ""}`}
         role="group"
         aria-label={`Uptime by ${weekly ? "week" : "day"}`}
-        onPointerLeave={() => setHover(null)}
       >
-        {buckets.map((b, i) => (
-          <button
-            key={b.first}
-            type="button"
-            onClick={() => navigate(bucketUrl(b))}
-            onPointerEnter={(e) => show(i, e.currentTarget)}
-            onFocus={(e) => show(i, e.currentTarget)}
-            onBlur={() => setHover(null)}
-            aria-label={bucketText(b)}
-            className={`min-w-[2px] flex-1 rounded-[2px] ${toneClass[toneOf(b)]} ${hover?.i === i ? "brightness-125" : ""} focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus`}
-          />
+        {buckets.map((b) => (
+          <Tooltip key={b.first}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => navigate(bucketUrl(b), { scroll: false })}
+                aria-label={bucketText(b)}
+                className={`min-w-[2px] flex-1 rounded-[2px] ${toneClass[toneOf(b)]} hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus`}
+              />
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={8} className="w-max max-w-none rounded-md px-3 py-1.5 text-[11px] leading-4">
+              <div className="flex items-center gap-2.5 whitespace-nowrap">
+                <span className="font-medium text-text-1">{b.label}</span>
+                {b.availability === null ? (
+                  <span className="text-text-2">no scored checks</span>
+                ) : (
+                  <>
+                    <span className="text-text-3">·</span>
+                    <span className="num text-text-1">{fmtPct(b.availability, 1)}</span>
+                    <span className="text-text-3">·</span>
+                    <span className="text-text-2">{fmtDuration(b.downtime)} down</span>
+                    <span className="text-text-3">·</span>
+                    <span className={b.incidents > 0 ? "text-bad" : "text-text-2"}>{plural(b.incidents, "incident")}</span>
+                  </>
+                )}
+              </div>
+            </TooltipContent>
+          </Tooltip>
         ))}
       </div>
-      {hover ? (() => {
-        const b = buckets[hover.i];
-        return (
-          <div
-            role="presentation"
-            className="pointer-events-none fixed z-50 w-max max-w-[240px] -translate-x-1/2 -translate-y-full rounded-lg border border-border-strong bg-popover px-3 py-2 text-[12px] shadow-[0_8px_24px_rgba(0,0,0,.45)]"
-            style={{ left: hover.x, top: hover.y - 8 }}
-          >
-            <div className="font-medium text-text-1">{b.label}</div>
-            {b.availability === null ? (
-              <div className="text-text-2">No scored checks</div>
-            ) : (
-              <div className="mt-0.5 space-y-0.5 text-text-2">
-                <div><span className="num text-text-1">{fmtPct(b.availability, 1)}</span> available</div>
-                <div>{fmtDuration(b.downtime)} down</div>
-                <div className={b.incidents > 0 ? "text-bad" : ""}>{plural(b.incidents, "incident")}</div>
-              </div>
-            )}
-          </div>
-        );
-      })() : null}
       {weekly ? (
         <div className="mt-1 text-[10px] text-text-3">
           one segment per week

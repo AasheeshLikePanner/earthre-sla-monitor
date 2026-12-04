@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useNav } from "./nav-provider";
-import { SelectBox } from "./ui/select";
+import { SelectBox } from "./select-box";
 import { DatePicker } from "./date-picker";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DashboardParams } from "@/lib/params";

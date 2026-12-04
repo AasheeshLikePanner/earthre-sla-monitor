@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { Badge } from "./ui/badge";
-import { Tip } from "./ui/tooltip";
+import { Tip } from "./tip";
 import { UptimeBar } from "./uptime-bar";
 import { fmtDuration, fmtInt, fmtLatency, fmtPct } from "@/lib/format";
 import type { DashboardStats, ServiceStat } from "@/lib/types";

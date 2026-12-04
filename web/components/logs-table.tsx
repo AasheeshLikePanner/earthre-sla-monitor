@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useNav } from "./nav-provider";
 import { Badge } from "./ui/badge";
-import { Tip } from "./ui/tooltip";
+import { Tip } from "./tip";
 import { flagExplanation, flagLabel } from "@/lib/flags";
 import {
   fmtLatency,

@@ -1,35 +1,31 @@
-"use client";
+"use client"
 
-import * as Checkbox from "@radix-ui/react-checkbox";
-import { Check } from "lucide-react";
+import * as React from "react"
+import { cn } from "@/lib/cn"
+import { CheckIcon } from "lucide-react"
+import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-export function CheckboxBox({
-  checked,
-  onCheckedChange,
-  label,
-  id,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  label: string;
-  id?: string;
-}) {
+function Checkbox({
+  className,
+  ...props
+}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
-    <label
-      htmlFor={id}
-      className="inline-flex min-h-11 sm:min-h-0 cursor-pointer items-center gap-2 text-[13px] text-text-2"
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(
+        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+        className
+      )}
+      {...props}
     >
-      <Checkbox.Root
-        id={id}
-        checked={checked}
-        onCheckedChange={(v) => onCheckedChange(v === true)}
-        className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-surface-2 data-[state=checked]:border-text-1 data-[state=checked]:bg-text-1"
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="grid place-content-center text-current transition-none"
       >
-        <Checkbox.Indicator>
-          <Check className="size-3 text-[#161616]" strokeWidth={3} aria-hidden />
-        </Checkbox.Indicator>
-      </Checkbox.Root>
-      {label}
-    </label>
-  );
+        <CheckIcon className="size-3.5" />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  )
 }
+
+export { Checkbox }

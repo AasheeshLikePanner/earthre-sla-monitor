@@ -1,8 +1,8 @@
 "use client";
 
 import { useNav } from "./nav-provider";
-import { CheckboxBox } from "./ui/checkbox";
-import { SelectBox } from "./ui/select";
+import { CheckboxBox } from "./checkbox-box";
+import { SelectBox } from "./select-box";
 import { fmtInt } from "@/lib/format";
 import type { DashboardParams } from "@/lib/params";
 
