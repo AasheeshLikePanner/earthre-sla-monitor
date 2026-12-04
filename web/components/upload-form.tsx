@@ -427,13 +427,13 @@ export function UploadForm({
               onDragOver={onDragOver}
               onDragLeave={onDragLeave}
               onDrop={onDrop}
-              className={`group flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
+              className={`group flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
                 dragging
                   ? "border-focus bg-focus/10 shadow-[0_0_0_4px_rgb(96_165_250/0.15)]"
-                  : "border-white/15 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]"
+                  : "border-white/25 bg-[radial-gradient(420px_160px_at_50%_0%,rgb(255_255_255/0.05),transparent)] hover:border-white/45 hover:bg-white/[0.04]"
               } ${busy ? "cursor-default opacity-70" : "cursor-pointer"}`}
             >
-              <span className={`mb-5 grid size-14 place-items-center rounded-full border transition-colors duration-200 ${dragging ? "border-focus/60 bg-focus/15 text-focus" : "border-white/10 bg-white/[0.06] text-text-1"}`}><UploadCloud className="size-6" aria-hidden /></span>
+              <span className={`mb-5 grid size-16 place-items-center rounded-full border shadow-[0_8px_24px_rgba(0,0,0,.35)] transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 ${dragging ? "border-focus/60 bg-focus/15 text-focus" : "border-white/10 bg-white/[0.06] text-text-1"}`}><UploadCloud className="size-7" aria-hidden /></span>
               <p className="text-[16px] font-semibold tracking-[-0.02em] text-text-1">
                 {dragging ? "Release to upload" : "Drag & drop your CSV"}
               </p>
