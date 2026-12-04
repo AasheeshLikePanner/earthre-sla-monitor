@@ -1,0 +1,761 @@
+{
+ "monitoring_checks_12d_seed505.csv": {
+  "period": [
+   "2025-04-10T00:00:00+00:00",
+   "2025-04-22T00:00:00+00:00"
+  ],
+  "rows": 6230,
+  "dispositions": {
+   "counted": 6219,
+   "duplicate": 10,
+   "excluded": 1
+  },
+  "flags": {
+   "epoch_seconds": 93,
+   "invalid_status": 1,
+   "latency_missing": 74,
+   "latency_negative": 1,
+   "latency_seconds_converted": 1229,
+   "offset_normalized": 43
+  },
+  "services": {
+   "svc-auth": {
+    "slots": {
+     "up": 1145,
+     "down": 6,
+     "unknown": 1
+    },
+    "availability_pct": 99.479,
+    "downtime_min": 90,
+    "baseline_p50_ms": 146.0,
+    "p95_ms": 187.0,
+    "conflicts": 0
+   },
+   "svc-notify": {
+    "slots": {
+     "up": 1149,
+     "down": 3
+    },
+    "availability_pct": 99.74,
+    "downtime_min": 45,
+    "baseline_p50_ms": 113.0,
+    "p95_ms": 148.0,
+    "conflicts": 0
+   },
+   "svc-payments": {
+    "slots": {
+     "up": 1139,
+     "down": 13
+    },
+    "availability_pct": 98.872,
+    "downtime_min": 195,
+    "baseline_p50_ms": 372.0,
+    "p95_ms": 484.0,
+    "conflicts": 0
+   },
+   "svc-reports": {
+    "slots": {
+     "up": 1125,
+     "down": 27
+    },
+    "availability_pct": 97.656,
+    "downtime_min": 405,
+    "baseline_p50_ms": 646.0,
+    "p95_ms": 840.0,
+    "conflicts": 0
+   },
+   "svc-search": {
+    "slots": {
+     "up": 1118,
+     "down": 28,
+     "degraded": 6
+    },
+    "availability_pct": 97.569,
+    "downtime_min": 420,
+    "baseline_p50_ms": 536.0,
+    "p95_ms": 710.0,
+    "conflicts": 0
+   }
+  },
+  "incidents": [
+   {
+    "service": "svc-search",
+    "start": "2025-04-14T12:00:00+00:00",
+    "end": "2025-04-14T17:00:00+00:00",
+    "duration_min": 300,
+    "down_slots": 16,
+    "degraded_slots": 3
+   },
+   {
+    "service": "svc-search",
+    "start": "2025-04-18T12:15:00+00:00",
+    "end": "2025-04-18T13:45:00+00:00",
+    "duration_min": 90,
+    "down_slots": 3,
+    "degraded_slots": 3
+   }
+  ],
+  "monthly": [
+   {
+    "service": "svc-auth",
+    "month": "2025-04",
+    "availability_pct": 99.479,
+    "coverage_pct": 40.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-04",
+    "availability_pct": 99.74,
+    "coverage_pct": 40.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-04",
+    "availability_pct": 98.872,
+    "coverage_pct": 40.0,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-04",
+    "availability_pct": 97.656,
+    "coverage_pct": 40.0,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-04",
+    "availability_pct": 97.569,
+    "coverage_pct": 40.0,
+    "breach": true,
+    "credit_pct": 30
+   }
+  ]
+ },
+ "monitoring_checks_14d_seed202.csv": {
+  "period": [
+   "2025-05-19T00:00:00+00:00",
+   "2025-06-02T00:00:00+00:00"
+  ],
+  "rows": 7269,
+  "dispositions": {
+   "counted": 7256,
+   "excluded": 1,
+   "duplicate": 12
+  },
+  "flags": {
+   "epoch_seconds": 109,
+   "invalid_status": 1,
+   "latency_missing": 87,
+   "latency_negative": 1,
+   "latency_seconds_converted": 1435,
+   "offset_normalized": 50
+  },
+  "services": {
+   "svc-auth": {
+    "slots": {
+     "up": 1339,
+     "down": 5
+    },
+    "availability_pct": 99.628,
+    "downtime_min": 75,
+    "baseline_p50_ms": 144.0,
+    "p95_ms": 186.0,
+    "conflicts": 0
+   },
+   "svc-notify": {
+    "slots": {
+     "up": 1309,
+     "down": 32,
+     "degraded": 3
+    },
+    "availability_pct": 97.619,
+    "downtime_min": 480,
+    "baseline_p50_ms": 114.0,
+    "p95_ms": 149.0,
+    "conflicts": 0
+   },
+   "svc-payments": {
+    "slots": {
+     "up": 1330,
+     "down": 14
+    },
+    "availability_pct": 98.958,
+    "downtime_min": 210,
+    "baseline_p50_ms": 369.0,
+    "p95_ms": 483.0,
+    "conflicts": 0
+   },
+   "svc-reports": {
+    "slots": {
+     "up": 1297,
+     "down": 47
+    },
+    "availability_pct": 96.503,
+    "downtime_min": 705,
+    "baseline_p50_ms": 634.0,
+    "p95_ms": 839.0,
+    "conflicts": 0
+   },
+   "svc-search": {
+    "slots": {
+     "up": 1337,
+     "down": 7
+    },
+    "availability_pct": 99.479,
+    "downtime_min": 105,
+    "baseline_p50_ms": 548.0,
+    "p95_ms": 704.0,
+    "conflicts": 0
+   }
+  },
+  "incidents": [
+   {
+    "service": "svc-notify",
+    "start": "2025-05-19T14:45:00+00:00",
+    "end": "2025-05-19T19:30:00+00:00",
+    "duration_min": 285,
+    "down_slots": 16,
+    "degraded_slots": 1
+   },
+   {
+    "service": "svc-notify",
+    "start": "2025-05-25T07:30:00+00:00",
+    "end": "2025-05-25T10:15:00+00:00",
+    "duration_min": 165,
+    "down_slots": 8,
+    "degraded_slots": 2
+   }
+  ],
+  "monthly": [
+   {
+    "service": "svc-auth",
+    "month": "2025-05",
+    "availability_pct": 99.679,
+    "coverage_pct": 41.9,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-auth",
+    "month": "2025-06",
+    "availability_pct": 98.958,
+    "coverage_pct": 3.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-05",
+    "availability_pct": 97.516,
+    "coverage_pct": 41.9,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-06",
+    "availability_pct": 98.958,
+    "coverage_pct": 3.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-05",
+    "availability_pct": 98.958,
+    "coverage_pct": 41.9,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-06",
+    "availability_pct": 98.958,
+    "coverage_pct": 3.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-05",
+    "availability_pct": 96.715,
+    "coverage_pct": 41.9,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-06",
+    "availability_pct": 93.75,
+    "coverage_pct": 3.3,
+    "breach": true,
+    "credit_pct": 100
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-05",
+    "availability_pct": 99.519,
+    "coverage_pct": 41.9,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-06",
+    "availability_pct": 98.958,
+    "coverage_pct": 3.3,
+    "breach": true,
+    "credit_pct": 30
+   }
+  ]
+ },
+ "monitoring_checks_21d_seed303.csv": {
+  "period": [
+   "2025-04-03T00:00:00+00:00",
+   "2025-04-24T00:00:00+00:00"
+  ],
+  "rows": 10904,
+  "dispositions": {
+   "counted": 10885,
+   "duplicate": 18,
+   "excluded": 1
+  },
+  "flags": {
+   "epoch_seconds": 163,
+   "invalid_status": 1,
+   "latency_missing": 130,
+   "latency_negative": 1,
+   "latency_seconds_converted": 2151,
+   "offset_normalized": 76
+  },
+  "services": {
+   "svc-auth": {
+    "slots": {
+     "up": 2012,
+     "down": 4
+    },
+    "availability_pct": 99.802,
+    "downtime_min": 60,
+    "baseline_p50_ms": 146.0,
+    "p95_ms": 187.0,
+    "conflicts": 0
+   },
+   "svc-notify": {
+    "slots": {
+     "up": 2013,
+     "down": 3
+    },
+    "availability_pct": 99.851,
+    "downtime_min": 45,
+    "baseline_p50_ms": 115.0,
+    "p95_ms": 148.0,
+    "conflicts": 0
+   },
+   "svc-payments": {
+    "slots": {
+     "up": 1966,
+     "down": 46,
+     "degraded": 4
+    },
+    "availability_pct": 97.718,
+    "downtime_min": 690,
+    "baseline_p50_ms": 372.0,
+    "p95_ms": 485.0,
+    "conflicts": 0
+   },
+   "svc-reports": {
+    "slots": {
+     "up": 1962,
+     "down": 54
+    },
+    "availability_pct": 97.321,
+    "downtime_min": 810,
+    "baseline_p50_ms": 645.0,
+    "p95_ms": 839.0,
+    "conflicts": 0
+   },
+   "svc-search": {
+    "slots": {
+     "up": 1998,
+     "down": 17,
+     "unknown": 1
+    },
+    "availability_pct": 99.156,
+    "downtime_min": 255,
+    "baseline_p50_ms": 547.0,
+    "p95_ms": 706.0,
+    "conflicts": 0
+   }
+  },
+  "incidents": [
+   {
+    "service": "svc-payments",
+    "start": "2025-04-05T09:30:00+00:00",
+    "end": "2025-04-05T15:00:00+00:00",
+    "duration_min": 330,
+    "down_slots": 16,
+    "degraded_slots": 4
+   }
+  ],
+  "monthly": [
+   {
+    "service": "svc-auth",
+    "month": "2025-04",
+    "availability_pct": 99.802,
+    "coverage_pct": 70.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-04",
+    "availability_pct": 99.851,
+    "coverage_pct": 70.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-04",
+    "availability_pct": 97.718,
+    "coverage_pct": 70.0,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-04",
+    "availability_pct": 97.321,
+    "coverage_pct": 70.0,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-04",
+    "availability_pct": 99.156,
+    "coverage_pct": 70.0,
+    "breach": true,
+    "credit_pct": 10
+   }
+  ]
+ },
+ "monitoring_checks_30d_seed404.csv": {
+  "period": [
+   "2025-04-06T00:00:00+00:00",
+   "2025-05-06T00:00:00+00:00"
+  ],
+  "rows": 15577,
+  "dispositions": {
+   "counted": 15551,
+   "excluded": 1,
+   "duplicate": 25
+  },
+  "flags": {
+   "epoch_seconds": 233,
+   "invalid_status": 1,
+   "latency_missing": 186,
+   "latency_negative": 1,
+   "latency_seconds_converted": 3095,
+   "offset_normalized": 109
+  },
+  "services": {
+   "svc-auth": {
+    "slots": {
+     "up": 2846,
+     "down": 29,
+     "unknown": 1,
+     "degraded": 4
+    },
+    "availability_pct": 98.993,
+    "downtime_min": 435,
+    "baseline_p50_ms": 143.0,
+    "p95_ms": 188.0,
+    "conflicts": 0
+   },
+   "svc-notify": {
+    "slots": {
+     "up": 2872,
+     "down": 8
+    },
+    "availability_pct": 99.722,
+    "downtime_min": 120,
+    "baseline_p50_ms": 113.0,
+    "p95_ms": 148.0,
+    "conflicts": 0
+   },
+   "svc-payments": {
+    "slots": {
+     "up": 2846,
+     "down": 34
+    },
+    "availability_pct": 98.819,
+    "downtime_min": 510,
+    "baseline_p50_ms": 372.0,
+    "p95_ms": 484.0,
+    "conflicts": 0
+   },
+   "svc-reports": {
+    "slots": {
+     "up": 2797,
+     "down": 82,
+     "degraded": 1
+    },
+    "availability_pct": 97.153,
+    "downtime_min": 1230,
+    "baseline_p50_ms": 654.5,
+    "p95_ms": 846.0,
+    "conflicts": 0
+   },
+   "svc-search": {
+    "slots": {
+     "up": 2851,
+     "down": 29
+    },
+    "availability_pct": 98.993,
+    "downtime_min": 435,
+    "baseline_p50_ms": 537.0,
+    "p95_ms": 701.0,
+    "conflicts": 0
+   }
+  },
+  "incidents": [
+   {
+    "service": "svc-auth",
+    "start": "2025-04-22T04:00:00+00:00",
+    "end": "2025-04-22T10:15:00+00:00",
+    "duration_min": 375,
+    "down_slots": 18,
+    "degraded_slots": 4
+   },
+   {
+    "service": "svc-reports",
+    "start": "2025-04-09T11:45:00+00:00",
+    "end": "2025-04-09T14:00:00+00:00",
+    "duration_min": 135,
+    "down_slots": 7,
+    "degraded_slots": 1
+   }
+  ],
+  "monthly": [
+   {
+    "service": "svc-auth",
+    "month": "2025-04",
+    "availability_pct": 98.833,
+    "coverage_pct": 83.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-auth",
+    "month": "2025-05",
+    "availability_pct": 99.792,
+    "coverage_pct": 16.1,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-04",
+    "availability_pct": 99.708,
+    "coverage_pct": 83.3,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-05",
+    "availability_pct": 99.792,
+    "coverage_pct": 16.1,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-04",
+    "availability_pct": 98.792,
+    "coverage_pct": 83.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-05",
+    "availability_pct": 98.958,
+    "coverage_pct": 16.1,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-04",
+    "availability_pct": 97.083,
+    "coverage_pct": 83.3,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-05",
+    "availability_pct": 97.5,
+    "coverage_pct": 16.1,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-04",
+    "availability_pct": 99.0,
+    "coverage_pct": 83.3,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-05",
+    "availability_pct": 98.958,
+    "coverage_pct": 16.1,
+    "breach": true,
+    "credit_pct": 30
+   }
+  ]
+ },
+ "monitoring_checks_9d_seed101.csv": {
+  "period": [
+   "2025-05-08T00:00:00+00:00",
+   "2025-05-17T00:00:00+00:00"
+  ],
+  "rows": 4672,
+  "dispositions": {
+   "counted": 4664,
+   "duplicate": 7,
+   "excluded": 1
+  },
+  "flags": {
+   "epoch_seconds": 70,
+   "invalid_status": 1,
+   "latency_missing": 56,
+   "latency_negative": 1,
+   "latency_seconds_converted": 924,
+   "offset_normalized": 32
+  },
+  "services": {
+   "svc-auth": {
+    "slots": {
+     "up": 860,
+     "down": 4
+    },
+    "availability_pct": 99.537,
+    "downtime_min": 60,
+    "baseline_p50_ms": 145.0,
+    "p95_ms": 186.0,
+    "conflicts": 0
+   },
+   "svc-notify": {
+    "slots": {
+     "up": 861,
+     "down": 3
+    },
+    "availability_pct": 99.653,
+    "downtime_min": 45,
+    "baseline_p50_ms": 115.0,
+    "p95_ms": 148.0,
+    "conflicts": 0
+   },
+   "svc-payments": {
+    "slots": {
+     "up": 859,
+     "down": 4,
+     "unknown": 1
+    },
+    "availability_pct": 99.537,
+    "downtime_min": 60,
+    "baseline_p50_ms": 374.0,
+    "p95_ms": 482.0,
+    "conflicts": 0
+   },
+   "svc-reports": {
+    "slots": {
+     "up": 841,
+     "down": 21,
+     "degraded": 2
+    },
+    "availability_pct": 97.569,
+    "downtime_min": 315,
+    "baseline_p50_ms": 636.0,
+    "p95_ms": 843.0,
+    "conflicts": 0
+   },
+   "svc-search": {
+    "slots": {
+     "up": 855,
+     "down": 9
+    },
+    "availability_pct": 98.958,
+    "downtime_min": 135,
+    "baseline_p50_ms": 538.5,
+    "p95_ms": 701.0,
+    "conflicts": 0
+   }
+  },
+  "incidents": [
+   {
+    "service": "svc-reports",
+    "start": "2025-05-13T16:00:00+00:00",
+    "end": "2025-05-13T18:15:00+00:00",
+    "duration_min": 135,
+    "down_slots": 6,
+    "degraded_slots": 2
+   }
+  ],
+  "monthly": [
+   {
+    "service": "svc-auth",
+    "month": "2025-05",
+    "availability_pct": 99.537,
+    "coverage_pct": 29.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-notify",
+    "month": "2025-05",
+    "availability_pct": 99.653,
+    "coverage_pct": 29.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-payments",
+    "month": "2025-05",
+    "availability_pct": 99.537,
+    "coverage_pct": 29.0,
+    "breach": true,
+    "credit_pct": 10
+   },
+   {
+    "service": "svc-reports",
+    "month": "2025-05",
+    "availability_pct": 97.569,
+    "coverage_pct": 29.0,
+    "breach": true,
+    "credit_pct": 30
+   },
+   {
+    "service": "svc-search",
+    "month": "2025-05",
+    "availability_pct": 98.958,
+    "coverage_pct": 29.0,
+    "breach": true,
+    "credit_pct": 30
+   }
+  ]
+ }
+}

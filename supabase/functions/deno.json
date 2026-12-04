@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@std/csv": "jsr:@std/csv@^1.0.6"
+  },
+  "tasks": {
+    "test": "deno test --allow-read --allow-net _shared/"
+  },
+  "fmt": {
+    "lineWidth": 80
+  }
+}
