@@ -92,7 +92,7 @@ export function UptimeBar({
   return (
     <div className="min-w-0">
       <div
-        className="up-desktop h-7 items-stretch gap-[2px]"
+        className="flex h-7 items-stretch gap-[2px]"
         role="group"
         aria-label={`Uptime by ${weekly ? "week" : "day"}`}
       >
@@ -110,26 +110,6 @@ export function UptimeBar({
             </Tip>
           );
         })}
-      </div>
-      <div className="up-mobile">
-        <div className="flex h-5 gap-[2px]" aria-hidden="true">
-          {buckets.map((b) => (
-            <span key={b.first} className={`min-w-[2px] flex-1 rounded-[2px] ${toneClass[toneOf(b)]}`} />
-          ))}
-        </div>
-        <select
-          aria-label={`View ${serviceId} logs by ${weekly ? "week" : "day"}`}
-          defaultValue=""
-          onChange={(event) => {
-            const bucket = buckets.find((b) => b.first === event.target.value);
-            if (bucket) navigate(bucketUrl(bucket));
-            event.currentTarget.value = "";
-          }}
-          className="mt-2 h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 px-3 text-text-1"
-        >
-          <option value="">View logs by {weekly ? "week" : "day"}…</option>
-          {buckets.map((b) => <option key={b.first} value={b.first}>{bucketText(b)}</option>)}
-        </select>
       </div>
       {weekly ? (
         <div className="mt-1 text-[10px] text-text-3">
