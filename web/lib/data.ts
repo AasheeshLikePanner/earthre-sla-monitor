@@ -137,47 +137,45 @@ export async function getLogs(
   upload: Upload,
   params: DashboardParams,
 ): Promise<LogsResult> {
-  // Count first so `page` can be clamped to the last page.
-  const countQuery = applyFilters(
-    db()
-      .from("check_records")
-      .select("id", { count: "exact", head: true })
-      .eq("upload_id", upload.id),
-    upload,
-    params,
-  );
-  const counted = await countQuery;
-  if (counted.error) throw new Error(counted.error.message);
-  const count = counted.count ?? 0;
+  const page0 = Math.max(1, params.page);
+  const run = (page: number) =>
+    applyFilters(
+      db()
+        .from("check_records")
+        .select("*", { count: "exact" })
+        .eq("upload_id", upload.id),
+      upload,
+      params,
+    )
+      .order("slot_ts", { ascending: params.sort === "asc", nullsFirst: false })
+      .order("service_id", { ascending: true })
+      .order("line", { ascending: true })
+      .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-  const pageCount = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const page = Math.min(Math.max(1, params.page), pageCount);
-  const start = (page - 1) * PAGE_SIZE;
+  // One round trip: rows and exact count together. Only an out-of-range page
+  // (PGRST103) needs a second request, clamped to the last page.
+  let page = page0;
+  let res = await run(page);
+  if (res.error && res.error.code === "PGRST103") {
+    const head = await applyFilters(
+      db()
+        .from("check_records")
+        .select("id", { count: "exact", head: true })
+        .eq("upload_id", upload.id),
+      upload,
+      params,
+    );
+    if (head.error) throw new Error(head.error.message);
+    page = Math.max(1, Math.ceil((head.count ?? 0) / PAGE_SIZE));
+    res = await run(page);
+  }
+  if (res.error) throw new Error(res.error.message);
 
-  // ponytail: exact count, switch to estimated beyond ~1M rows.
-  const dataQuery = applyFilters(
-    db()
-      .from("check_records")
-      .select("*")
-      .eq("upload_id", upload.id),
-    upload,
-    params,
-  )
-    .order("slot_ts", {
-      ascending: params.sort === "asc",
-      nullsFirst: false,
-    })
-    .order("service_id", { ascending: true })
-    .order("line", { ascending: true })
-    .range(start, start + PAGE_SIZE - 1);
-
-  const { data, error } = await dataQuery;
-  if (error) throw new Error(error.message);
-
+  const count = res.count ?? 0;
   return {
-    rows: (data ?? []) as LogRow[],
+    rows: (res.data ?? []) as LogRow[],
     count,
     page,
-    pageCount,
+    pageCount: Math.max(1, Math.ceil(count / PAGE_SIZE)),
   };
 }

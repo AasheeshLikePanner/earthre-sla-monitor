@@ -10,7 +10,7 @@ export function MonthlySlaTable({
   serviceNames: Record<string, string>;
 }) {
   return (
-    <section className="min-w-0 self-start rounded-[var(--radius-md)] border border-border bg-surface-1 p-4">
+    <section className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[14px] font-semibold">
           Monthly SLA{" "}
@@ -38,7 +38,6 @@ export function MonthlySlaTable({
                 <th scope="col" className="py-2 pr-3 font-medium">Service</th>
                 <th scope="col" className="py-2 pr-3 font-medium">Month</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Availability</th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">Coverage</th>
                 <th scope="col" className="py-2 pr-3 font-medium">Breach</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Credit</th>
                 <th scope="col" className="py-2 font-medium">Status</th>
@@ -58,9 +57,6 @@ export function MonthlySlaTable({
                   </td>
                   <td className="num py-2.5 pr-3 text-right font-medium">
                     {fmtPct(m.availability_pct)}
-                  </td>
-                  <td className="num py-2.5 pr-3 text-right text-text-2">
-                    {fmtPct(m.coverage_pct, 1)}
                   </td>
                   <td className="py-2.5 pr-3">
                     {m.availability_pct === null ? (

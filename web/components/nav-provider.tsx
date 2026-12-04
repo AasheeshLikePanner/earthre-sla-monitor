@@ -30,7 +30,9 @@ export function NavProvider({ children }: { children: ReactNode }) {
   );
   return (
     <NavContext.Provider value={{ pending, navigate }}>
-      {children}
+      <div data-pending={pending ? "true" : "false"} className="nav-root">
+        {children}
+      </div>
     </NavContext.Provider>
   );
 }

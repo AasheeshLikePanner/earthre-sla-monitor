@@ -32,7 +32,7 @@ export async function StatsSection({
       <StatusHero totals={stats.totals} worstName={stats.totals.worst_service ? names[stats.totals.worst_service] ?? stats.totals.worst_service : null} />
       <KpiStrip totals={stats.totals} serviceNames={names} />
       <ServiceTable stats={stats} uploadId={upload.id} />
-      <div className="grid gap-4">
+      <div className="grid items-stretch gap-4 lg:grid-cols-2">
         <IncidentsList
           incidents={stats.incidents}
           serviceNames={names}

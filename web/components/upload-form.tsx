@@ -427,20 +427,24 @@ export function UploadForm({
               onDragOver={onDragOver}
               onDragLeave={onDragLeave}
               onDrop={onDrop}
-              className={`flex min-h-[176px] flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition-colors duration-150 ${
+              className={`group flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
                 dragging
-                  ? "border-text-1 bg-surface-3"
-                  : "border-border-strong bg-surface-2/40"
+                  ? "border-focus bg-focus/10 shadow-[0_0_0_4px_rgb(96_165_250/0.15)]"
+                  : "border-white/15 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]"
               } ${busy ? "cursor-default opacity-70" : "cursor-pointer"}`}
             >
-              <span className="mb-3 grid size-10 place-items-center rounded-lg border border-border bg-surface-2 text-text-2"><UploadCloud className="size-[18px]" aria-hidden /></span>
-              <p className="text-[13px] font-medium text-text-1">
-                {dragging ? "Drop your file here" : "Drop your CSV here"}
+              <span className={`mb-5 grid size-14 place-items-center rounded-full border transition-colors duration-200 ${dragging ? "border-focus/60 bg-focus/15 text-focus" : "border-white/10 bg-white/[0.06] text-text-1"}`}><UploadCloud className="size-6" aria-hidden /></span>
+              <p className="text-[16px] font-semibold tracking-[-0.02em] text-text-1">
+                {dragging ? "Release to upload" : "Drag & drop your CSV"}
               </p>
-              <p className="mt-1 text-[12px] text-text-2">
-                or <span className="font-medium text-text-1 underline decoration-border-strong underline-offset-4">browse files</span> on your computer
+              <p className="mt-1.5 text-[13px] text-text-2">
+                or <span className="font-medium text-text-1 underline decoration-white/30 underline-offset-4 group-hover:decoration-white/70">browse from your computer</span>
               </p>
-              <p className="mt-4 text-[11px] text-text-3">CSV · UTF-8 · up to 2 MiB</p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] text-text-3">
+                <span className="rounded-full border border-white/10 px-2.5 py-1">.csv</span>
+                <span className="rounded-full border border-white/10 px-2.5 py-1">UTF-8</span>
+                <span className="rounded-full border border-white/10 px-2.5 py-1">up to 2 MiB</span>
+              </div>
             </div> : (
               <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border-strong bg-surface-2/50 p-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-text-2"><FileText className="size-[18px]" aria-hidden /></span>
@@ -500,7 +504,7 @@ export function UploadForm({
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <span className="text-[11px] leading-4 text-text-3">Your file is sent when you upload.</span>
+              <span className="text-[12px] leading-4 text-text-3">Duplicates are detected automatically.</span>
               <div className="ml-auto flex items-center gap-2">
                 {compact && <Button variant="ghost" onClick={onCancel}>Cancel</Button>}
                 <Button variant="primary" onClick={upload} disabled={!selected || busy} className="min-w-[104px]">Upload file</Button>

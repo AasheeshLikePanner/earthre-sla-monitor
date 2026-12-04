@@ -15,7 +15,7 @@ export function IncidentsList({
   return (
     <section
       id="incidents"
-      className="min-w-0 self-start rounded-[var(--radius-md)] border border-border bg-surface-1 p-5"
+      className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface-1 p-5"
     >
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-[14px] font-semibold">Incidents in range</h2>
@@ -28,7 +28,7 @@ export function IncidentsList({
           No incidents in this range.
         </p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="space-y-2.5">
           {incidents.map((i) => {
             const endDay = utcDate(
               new Date(Date.parse(i.end_ts) - 1).toISOString(),
