@@ -19,12 +19,16 @@ export default function ErrorPage({
     <main className="mx-auto flex min-h-dvh max-w-[560px] flex-col justify-center px-4 py-16 sm:px-6">
       <div className="rounded-[var(--radius-md)] border border-border bg-surface-1 p-6">
         <h1 className="text-[20px] font-semibold tracking-[-0.02em]">
-          Database is waking up or unavailable
+          Couldn’t load the data
         </h1>
         <p className="mt-2 text-[13px] leading-5 text-text-2">
-          Free-tier projects pause after inactivity. Retry in a few seconds. If
-          this keeps happening, check that the database and API are running.
+          The database didn’t answer in time. This is usually a brief hiccup on
+          the free tier. Retry in a moment; if it keeps happening, the project
+          may be paused in Supabase.
         </p>
+        {error.digest ? (
+          <p className="mt-3 font-mono text-[12px] text-text-3">Error ref: {error.digest}</p>
+        ) : null}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button variant="primary" onClick={reset}>
             <RotateCw className="size-3.5" aria-hidden />

@@ -16,6 +16,27 @@ const UUID =
 
 const PAGE_SIZE = 50;
 
+/**
+ * PostgREST/Supabase can fail transiently (schema-cache reload after a
+ * migration, pooler hiccup, free-tier wake-up). Retry those a couple of times
+ * and log the real cause; request errors (PGRST1xx, SQLSTATE 22/42) are not retried.
+ */
+async function retry<T extends { error: { code?: string; message: string } | null }>(
+  label: string,
+  fn: () => PromiseLike<T>,
+): Promise<T> {
+  let res = await fn();
+  for (let attempt = 1; attempt <= 2 && res.error; attempt++) {
+    const code = res.error.code ?? "";
+    if (code.startsWith("PGRST1") || code.startsWith("22") || code.startsWith("42")) break;
+    console.error(`[db] ${label} failed (${code || "no code"}): ${res.error.message}; retry ${attempt}`);
+    await new Promise((r) => setTimeout(r, attempt === 1 ? 250 : 800));
+    res = await fn();
+  }
+  if (res.error) console.error(`[db] ${label} gave up (${res.error.code ?? "no code"}): ${res.error.message}`);
+  return res;
+}
+
 export async function listUploads(limit = 20): Promise<Upload[]> {
   const { data, error } = await db()
     .from("uploads")
@@ -41,11 +62,9 @@ export async function getNewestUploadId(): Promise<string | null> {
 // per-id reads are cached for an hour and de-duplicated within a request.
 const fetchUpload = unstable_cache(
   async (id: string): Promise<Upload | null> => {
-    const { data, error } = await db()
-      .from("uploads")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
+    const { data, error } = await retry("upload", () =>
+      db().from("uploads").select("*").eq("id", id).maybeSingle(),
+    );
     if (error) throw new Error(error.message);
     return (data as Upload | null) ?? null;
   },
@@ -61,11 +80,9 @@ export const getUpload = cache(async (id: string): Promise<Upload | null> => {
 /** Just names for the upload switcher: tiny payload, short TTL so new uploads appear. */
 export const listUploadNames = unstable_cache(
   async (): Promise<{ id: string; filename: string }[]> => {
-    const { data, error } = await db()
-      .from("uploads")
-      .select("id,filename")
-      .order("created_at", { ascending: false })
-      .limit(20);
+    const { data, error } = await retry("upload-names", () =>
+      db().from("uploads").select("id,filename").order("created_at", { ascending: false }).limit(20),
+    );
     if (error) throw new Error(error.message);
     return (data ?? []) as { id: string; filename: string }[];
   },
@@ -75,11 +92,9 @@ export const listUploadNames = unstable_cache(
 
 const fetchStats = unstable_cache(
   async (uploadId: string, fromISO: string, toISO: string): Promise<DashboardStats> => {
-    const { data, error } = await db().rpc("dashboard_stats", {
-      p_upload: uploadId,
-      p_from: fromISO,
-      p_to: toISO,
-    });
+    const { data, error } = await retry("dashboard_stats", () =>
+      db().rpc("dashboard_stats", { p_upload: uploadId, p_from: fromISO, p_to: toISO }),
+    );
     if (error) throw new Error(error.message);
     return data as DashboardStats;
   },
@@ -196,7 +211,7 @@ async function queryLogs(
   // One round trip: rows and exact count together. Only an out-of-range page
   // (PGRST103) needs a second request, clamped to the last page.
   let page = page0;
-  let res = await run(page);
+  let res: any = await retry("logs", () => run(page));
   if (res.error && res.error.code === "PGRST103") {
     const head = await applyFilters(
       db()
@@ -208,7 +223,7 @@ async function queryLogs(
     );
     if (head.error) throw new Error(head.error.message);
     page = Math.max(1, Math.ceil((head.count ?? 0) / PAGE_SIZE));
-    res = await run(page);
+    res = await retry("logs", () => run(page));
   }
   if (res.error) throw new Error(res.error.message);
 
