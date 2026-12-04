@@ -100,9 +100,6 @@ body {
 
 /* sticky glass header */
 header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   backdrop-filter: saturate(1.4) blur(14px);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   background: rgb(22 22 22 / 0.78) !important;

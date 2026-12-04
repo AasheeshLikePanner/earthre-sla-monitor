@@ -94,7 +94,7 @@ export function LogsTable({
 
   return (
     <div
-      className={`max-h-[min(72dvh,680px)] overflow-auto overscroll-contain transition-opacity duration-150 delay-150 ${
+      className={`max-h-[clamp(320px,calc(100dvh-360px),680px)] overflow-auto overscroll-contain transition-opacity duration-150 delay-150 ${
         pending ? "opacity-60" : "opacity-100"
       }`}
     >

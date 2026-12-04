@@ -36,7 +36,7 @@ export async function LogsSection({
   return (
     <section
       id="logs"
-      className="scroll-mt-40 overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface-1 sm:scroll-mt-24"
+      className="scroll-mt-28 overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface-1 sm:scroll-mt-28"
     >
       <UrlNormalizer canonical={normalized.toString()} />
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
