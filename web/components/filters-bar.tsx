@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useNav } from "./nav-provider";
 import { SelectBox } from "./ui/select";
+import { DatePicker } from "./date-picker";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DashboardParams } from "@/lib/params";
 import type { ServiceSummary } from "@/lib/types";
 
@@ -48,66 +50,36 @@ export function FiltersBar({
     navigate(`/uploads/${uploadId}?${q.toString()}`);
   }
 
-  const dateClass =
-    "h-11 sm:h-9 rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 px-2.5 text-[13px] text-text-1 [color-scheme:dark]";
-
   return (
     <div className="relative z-30 border-b border-border bg-bg/95 backdrop-blur-xl sm:sticky sm:top-0">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-end gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-text-2">Mode</span>
-          <div
-            role="group"
+          <ToggleGroup
+            type="single"
             aria-label="Date mode"
-            className="flex h-12 sm:h-9 items-center rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 p-0.5"
+            value={params.mode}
+            onValueChange={(v) => {
+              if (v === "day") go({ mode: "day", to: params.from });
+              else if (v === "range") go({ mode: "range" });
+            }}
+            className="h-11 gap-0 rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 p-0.5 sm:h-9"
           >
-            <button
-              type="button"
-              aria-pressed={params.mode === "day"}
-              onClick={() => go({ mode: "day", to: params.from })}
-              className={`h-11 sm:h-8 rounded-[5px] px-3 text-[13px] transition-colors ${
-                params.mode === "day"
-                  ? "bg-surface-3 text-text-1"
-                  : "text-text-2 hover:text-text-1"
-              }`}
-            >
-              Day
-            </button>
-            <button
-              type="button"
-              aria-pressed={params.mode === "range"}
-              onClick={() => go({ mode: "range" })}
-              className={`h-11 sm:h-8 rounded-[5px] px-3 text-[13px] transition-colors ${
-                params.mode === "range"
-                  ? "bg-surface-3 text-text-1"
-                  : "text-text-2 hover:text-text-1"
-              }`}
-            >
-              Range
-            </button>
-          </div>
+            <ToggleGroupItem value="day" className="h-full rounded-[5px] px-3 text-[13px] text-text-2 data-[state=on]:bg-surface-3 data-[state=on]:text-text-1">Day</ToggleGroupItem>
+            <ToggleGroupItem value="range" className="h-full rounded-[5px] px-3 text-[13px] text-text-2 data-[state=on]:bg-surface-3 data-[state=on]:text-text-1">Range</ToggleGroupItem>
+          </ToggleGroup>
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="from-date" className="text-[11px] text-text-2">
             From
           </label>
-          <input
+          <DatePicker
             id="from-date"
-            type="date"
             value={params.from}
             min={minDate}
             max={maxDate}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (!v) return;
-              go(
-                params.mode === "day"
-                  ? { from: v, to: v }
-                  : { from: v },
-              );
-            }}
-            className={dateClass}
+            onChange={(v) => go(params.mode === "day" ? { from: v, to: v } : { from: v })}
           />
         </div>
 
@@ -116,17 +88,12 @@ export function FiltersBar({
             <label htmlFor="to-date" className="text-[11px] text-text-2">
               To
             </label>
-            <input
+            <DatePicker
               id="to-date"
-              type="date"
               value={params.to}
               min={minDate}
               max={maxDate}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v) go({ to: v });
-              }}
-              className={dateClass}
+              onChange={(v) => go({ to: v })}
             />
           </div>
         ) : null}
