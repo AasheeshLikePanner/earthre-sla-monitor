@@ -114,11 +114,11 @@ export default async function DashboardPage({ params, searchParams }: Props) {
               </div>
             ) : null}
 
-            <Suspense key={`s-${p.fromISO}-${p.toISO}-${p.service ?? ""}`} fallback={<StatsSkeleton />}>
+            <Suspense fallback={<StatsSkeleton />}>
               <StatsSection upload={upload} params={p} />
             </Suspense>
 
-            <Suspense key={`l-${canonical.replace(/(^|&)page=\d+/, "")}`} fallback={<LogsSkeleton />}>
+            <Suspense fallback={<LogsSkeleton />}>
               <LogsSection upload={upload} params={p} serviceNames={names} canonical={canonical} />
             </Suspense>
 

@@ -57,7 +57,7 @@ export function StatsShell({
         </button>
       </Collapsible.Trigger>
       <Collapsible.Content id="stats-content" className="collapsible-content">
-        <div className="space-y-8 pb-1 pt-2">{children}</div>
+        <div data-dim className="space-y-8 pb-1 pt-2">{children}</div>
       </Collapsible.Content>
     </Collapsible.Root>
   );

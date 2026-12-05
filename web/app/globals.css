@@ -379,3 +379,39 @@ button:disabled,
 [aria-disabled="true"] {
   cursor: not-allowed;
 }
+
+/* while a navigation is in flight, data dims in place (after 150 ms, so fast
+   responses never flash); filters and labels never unmount */
+.nav-root [data-dim] {
+  transition: opacity 150ms var(--ease-out);
+}
+.nav-root[data-pending="true"] [data-dim] {
+  opacity: 0.55;
+  transition-delay: 150ms;
+}
+
+/* thin top progress bar while a navigation is in flight */
+.nav-root::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  background: linear-gradient(90deg, transparent, var(--focus), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 120ms linear;
+  pointer-events: none;
+}
+.nav-root[data-pending="true"]::before {
+  opacity: 1;
+  animation: nav-slide 900ms var(--ease-in-out) infinite;
+}
+@keyframes nav-slide {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-root[data-pending="true"]::before { animation: none; background-size: 100% 100%; }
+}
