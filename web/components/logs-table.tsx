@@ -86,7 +86,7 @@ export function LogsTable({
 
   if (rows.length === 0) {
     return (
-      <div className="px-4 py-12 text-center">
+      <div className="logs-body flex flex-col items-center justify-center px-4 text-center">
         <p className="text-[13px] text-text-2">{emptyMessage}</p>
         <Link
           href={`/uploads/${uploadId}`}
@@ -101,7 +101,7 @@ export function LogsTable({
   return (
     <div
       ref={scroller}
-      className={`max-h-[clamp(320px,calc(100dvh-360px),680px)] overflow-auto overscroll-contain transition-opacity duration-150 delay-150 ${
+      className={`logs-body overflow-auto overscroll-contain transition-opacity duration-150 delay-150 ${
         pending ? "opacity-60" : "opacity-100"
       }`}
     >

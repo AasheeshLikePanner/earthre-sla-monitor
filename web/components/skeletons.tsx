@@ -41,16 +41,17 @@ export function LogsSkeleton() {
       aria-hidden
       className="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface-1"
     >
-      <div className="flex h-[45px] items-center justify-between border-b border-border px-4">
+      <div className="flex h-[48px] items-center justify-between border-b border-border px-4">
         <div className="h-3 w-10 rounded bg-surface-2" />
         <div className="h-3 w-48 rounded bg-surface-2" />
       </div>
-      <div className="h-[53px] border-b border-border" />
-      <div className="divide-y divide-border">
-        {Array.from({ length: 10 }).map((_, i) => (
+      <div className="h-[73px] border-b border-border sm:h-[61px]" />
+      <div className="logs-body divide-y divide-border overflow-hidden">
+        {Array.from({ length: 16 }).map((_, i) => (
           <div key={i} className="h-[44px] bg-surface-2/20" />
         ))}
       </div>
+      <div className="h-[69px] border-t border-border sm:h-[57px]" />
     </div>
   );
 }

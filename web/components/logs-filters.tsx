@@ -43,7 +43,7 @@ export function LogsFilters({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-4 py-3">
+    <div className="flex flex-nowrap items-center gap-x-4 overflow-x-auto whitespace-nowrap border-b border-border px-4 py-3 [scrollbar-width:none] [&>*]:shrink-0">
       <div className="flex items-center gap-2">
         <span className="text-[12px] text-text-2">View</span>
         <div

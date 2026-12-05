@@ -251,6 +251,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* --- logs body: one fixed height for full, partial, empty and loading states,
+   so changing data never moves the rest of the page --- */
+.logs-body {
+  height: clamp(320px, calc(100dvh - 360px), 680px);
+}
+
 /* --- logs table ---------------------------------------------------------- */
 .logs-table {
   table-layout: fixed;

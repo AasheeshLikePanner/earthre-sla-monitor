@@ -50,13 +50,13 @@ export function Pagination({
     "inline-flex h-11 sm:h-8 items-center rounded-[var(--radius-sm)] border border-border px-3 text-[12px] text-text-3 opacity-50";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-      <span aria-live="polite" className="num text-[12px] text-text-2">
+    <div className="flex flex-nowrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+      <span aria-live="polite" className="num min-w-0 truncate text-[12px] text-text-2">
         {count === 0
           ? "No rows"
           : `Showing ${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(count)}`}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {page > 1 ? (
           <a href={href(page - 1)} onClick={(e) => go(e, href(page - 1))} className={linkClass}>
             ‹ Prev
