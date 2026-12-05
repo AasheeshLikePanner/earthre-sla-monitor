@@ -166,6 +166,8 @@ export function UploadForm({
   const inputRef = useRef<HTMLInputElement>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
   const dragDepth = useRef(0);
+  // E-99: a hard guard so a double click can never send two requests
+  const inFlight = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [dragging, setDragging] = useState(false);
@@ -264,7 +266,7 @@ export function UploadForm({
 
   const upload = useCallback(() => {
     const file = selected?.file;
-    if (!file) return;
+    if (!file || inFlight.current) return;
     const base = process.env.NEXT_PUBLIC_INGEST_URL;
     if (!base) {
       setFailure({
@@ -283,6 +285,10 @@ export function UploadForm({
 
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
+    inFlight.current = true;
+    xhr.addEventListener("loadend", () => {
+      inFlight.current = false;
+    });
     xhr.open(
       "POST",
       `${base.replace(/\/$/, "")}?filename=${encodeURIComponent(file.name)}`,

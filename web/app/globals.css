@@ -351,3 +351,25 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background: var(--surface-2);
   }
 }
+
+/* every interactive control shows a pointer; disabled ones say so */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="radio"],
+[role="checkbox"],
+[role="combobox"],
+[role="option"],
+[role="menuitem"],
+[role="tab"],
+a[href],
+summary,
+label:has(input, button, [role="checkbox"]),
+select,
+input[type="file"],
+.rdp-day_button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}

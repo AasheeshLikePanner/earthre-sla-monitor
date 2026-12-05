@@ -39,7 +39,7 @@ export function LogsFilters({
     if (issues) q.set("issues", "1");
     if (disposition) q.set("disposition", disposition);
     if (params.sort !== "asc") q.set("sort", params.sort);
-    navigate(`/uploads/${uploadId}?${q.toString()}`);
+    navigate(`/uploads/${uploadId}?${q.toString()}`, { scroll: false });
   }
 
   return (

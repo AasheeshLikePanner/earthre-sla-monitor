@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useNav } from "./nav-provider";
 import { Badge } from "./ui/badge";
@@ -77,6 +77,12 @@ export function LogsTable({
 }) {
   const [openId, setOpenId] = useState<number | null>(null);
   const { pending } = useNav();
+  const scroller = useRef<HTMLDivElement>(null);
+  // a new page of rows starts at its first row (the page itself stays put)
+  const firstId = rows[0]?.id;
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [firstId]);
 
   if (rows.length === 0) {
     return (
@@ -94,6 +100,7 @@ export function LogsTable({
 
   return (
     <div
+      ref={scroller}
       className={`max-h-[clamp(320px,calc(100dvh-360px),680px)] overflow-auto overscroll-contain transition-opacity duration-150 delay-150 ${
         pending ? "opacity-60" : "opacity-100"
       }`}

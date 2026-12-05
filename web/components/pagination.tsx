@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import { useNav } from "./nav-provider";
 import { cn } from "@/lib/cn";
 import { fmtInt } from "@/lib/format";
 import type { DashboardParams } from "@/lib/params";
@@ -35,6 +37,13 @@ export function Pagination({
   const start = count === 0 ? 0 : (page - 1) * 50 + 1;
   const end = Math.min(page * 50, count);
 
+  const { navigate } = useNav();
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // keep open-in-new-tab
+    e.preventDefault();
+    navigate(url, { scroll: false });
+  };
+
   const linkClass =
     "inline-flex h-11 sm:h-8 items-center rounded-[var(--radius-sm)] border border-border-strong bg-surface-2 px-3 text-[12px] text-text-1 transition-colors hover:bg-surface-3";
   const disabledClass =
@@ -49,9 +58,9 @@ export function Pagination({
       </span>
       <div className="flex items-center gap-2">
         {page > 1 ? (
-          <Link href={href(page - 1)} className={linkClass}>
+          <a href={href(page - 1)} onClick={(e) => go(e, href(page - 1))} className={linkClass}>
             ‹ Prev
-          </Link>
+          </a>
         ) : (
           <span className={disabledClass} aria-disabled="true">
             ‹ Prev
@@ -61,9 +70,9 @@ export function Pagination({
           Page {page} of {pageCount}
         </span>
         {page < pageCount ? (
-          <Link href={href(page + 1)} className={cn(linkClass)}>
+          <a href={href(page + 1)} onClick={(e) => go(e, href(page + 1))} className={cn(linkClass)}>
             Next ›
-          </Link>
+          </a>
         ) : (
           <span className={disabledClass} aria-disabled="true">
             Next ›

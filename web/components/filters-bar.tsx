@@ -47,7 +47,7 @@ export function FiltersBar({
     if (params.disposition) q.set("disposition", params.disposition);
     if (view !== "counted") q.set("view", view);
     if (sort !== "asc") q.set("sort", sort);
-    navigate(`/uploads/${uploadId}?${q.toString()}`);
+    navigate(`/uploads/${uploadId}?${q.toString()}`, { scroll: false });
   }
 
   return (

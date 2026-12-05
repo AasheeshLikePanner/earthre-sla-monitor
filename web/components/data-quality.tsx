@@ -30,28 +30,28 @@ export function DataQuality({
       key: "counted",
       label: "Counted",
       count: d.counted ?? 0,
-      href: `/uploads/${uploadId}?view=counted`,
+      href: `/uploads/${uploadId}?view=counted#logs`,
       tone: "ok" as const,
     },
     {
       key: "duplicate",
       label: "Duplicates",
       count: d.duplicate ?? 0,
-      href: `/uploads/${uploadId}?view=all&disposition=duplicate`,
+      href: `/uploads/${uploadId}?view=all&disposition=duplicate#logs`,
       tone: "muted" as const,
     },
     {
       key: "excluded",
       label: "Excluded",
       count: d.excluded ?? 0,
-      href: `/uploads/${uploadId}?view=all&outcome=invalid`,
+      href: `/uploads/${uploadId}?view=all&outcome=invalid#logs`,
       tone: "warn" as const,
     },
     {
       key: "rejected",
       label: "Rejected",
       count: d.rejected ?? 0,
-      href: `/uploads/${uploadId}?view=all&disposition=rejected`,
+      href: `/uploads/${uploadId}?view=all&disposition=rejected#logs`,
       tone: "bad" as const,
     },
   ];
@@ -124,7 +124,7 @@ export function DataQuality({
                   {flagExplanation(flag)}
                 </span>
                 <Link
-                  href={`/uploads/${uploadId}?view=all&flag=${encodeURIComponent(flag)}`}
+                  href={`/uploads/${uploadId}?view=all&flag=${encodeURIComponent(flag)}#logs`}
                   className="shrink-0 text-[12px] text-text-2 underline decoration-border-strong underline-offset-2 hover:text-text-1"
                 >
                   Show rows
