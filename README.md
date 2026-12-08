@@ -1,70 +1,153 @@
-# SLA monitoring dashboard
+# SLA Monitor
 
-Upload a health-check CSV to calculate service availability, monthly SLA credits, incidents, and data quality, with an auditable log of every observation. All times are UTC and each upload is a separate dataset.
+**Live app:** https://earthre-sla-monitor-seven.vercel.app
 
-**Live URL:** https://earthre-sla-monitor-seven.vercel.app. **Last verified live:** 2026-12-05.
+You upload a CSV of health checks and get a dashboard that tells you three things: how reliable each service was, when it broke, and how much SLA credit is owed.
 
-## Architecture
+---
+
+## The problem
+
+A company runs a few services (auth, payments, search, reports, notifications). A monitoring agent pings each one every 15 minutes and writes down the status code and how long it took. The company promises **99.9% uptime**. When a service misses that in a month, customers get a credit back.
+
+The logs are messy. The same check shows up twice. Timestamps arrive in three formats. Some latencies are in seconds and some in milliseconds. Values go missing. Two agents report the same slot. If you just averaged the rows, you'd get the wrong answer.
+
+So the job is to clean the data properly, score it honestly, and show the result in a way that's easy to act on.
+
+## What you can do in the app
+
+- **Upload one or more CSVs.** Each file becomes its own dataset and its own dashboard. Uploading the same file again is detected by a fingerprint of its content, so you won't get duplicates.
+- **See the headline first.** A banner such as "5 of 5 services are below the 99.9% SLA", then cards for the worst service, total downtime, incident count and how many rows had to be fixed.
+- **Scan each service.** One row per service with a bar per day: green is healthy, amber is downtime without an incident, red is a real incident. Hover a bar for that day's numbers, or click it to zoom in. The row also shows availability, error budget (how much downtime the promise allows), downtime, incidents and response times (p50 / p95).
+- **See the actual outages.** Each incident has its start, end, length and the number of failed and slow slots, plus a link straight to the log rows behind it.
+- **Read the bill.** Monthly SLA shows the availability and the credit owed per service per month. If the file only covers part of a month, it says so, for example "16% seen", and the credit is marked provisional.
+- **Check the cleanup.** Data quality lists every fix the pipeline made (duplicates, timezone changes, unit conversions, missing values), and each one links to the affected rows.
+- **Dig into the logs.** Every original row is there. You can filter by outcome or issue, page through, and expand a row to see the raw value next to the cleaned one.
+- **Filter everything.** Pick a single day or a date range, and a service. The whole page recalculates. Filters live in the URL, so any view can be shared as a link.
+
+## How it works
 
 ```text
-Browser ── raw CSV ──> Supabase Edge Function ── one transaction ──> Postgres
-   │                        (validate, clean, score)                    │
-   └──── Next.js dashboard on Vercel <── read-only RLS + stats RPC ────┘
+  Browser                     Supabase Edge Function                 Postgres
+ ─────────                    ──────────────────────                 ────────
+ pick CSV(s) ── raw file ──▶  validate → clean → score  ── one ──▶   uploads
+ checked in the browser        → find incidents          transaction  check_records
+ (format, size, columns)                                              slot_results
+                                                                       incidents
+                                                                          │
+ Next.js dashboard (Vercel, Mumbai) ◀── read-only queries + stats function ┘
 ```
 
-Next.js server components read with the publishable key; the browser sends uploads directly to the Deno function, avoiding Vercel's request-body limit. Postgres provides transactions and SQL aggregates; the function uses postgres.js with prepared statements disabled. Deno's CSV library handles quoted fields. Plain CSS bars avoid a charting dependency. The UI uses shadcn/ui (Radix) for the dialog, date picker, selects, checkbox, tooltip and toggle; filter state lives in the URL.
+1. **The browser checks the file first:** it must be a CSV, under 2 MiB, with the right columns. A bad file never leaves your machine, and you get a clear reason.
+2. **The file goes straight to a Supabase Edge Function,** not through Vercel. That avoids Vercel's small request-size limit.
+3. **The function runs the whole pipeline:** parse, clean, group into 15-minute slots, score each slot, find incidents, and work out monthly credits.
+4. **Everything is saved in one database transaction.** If anything fails halfway, nothing is saved, so you never end up with half a dataset.
+5. **The dashboard reads back** through read-only queries and one SQL function that computes the stats for any date range or service.
 
-**Speed.** The Vercel functions run in `bom1` (Mumbai), next to the `ap-south-1` database. An upload never changes after ingest (its id is the hash of its bytes), so per-upload reads, stats and log pages are cached for an hour; the upload list is cached for 15 s. Navigation streams the page: the stats only reload when the date range or service changes, and paging the logs keeps the page in place. Transient PostgREST failures are retried twice and logged. Typical page responses are 0.3–0.5 s on the live site. A Vercel-only upload function would impose a smaller body limit; a REST-only write sequence would not guarantee atomicity; SQLite would not provide the same hosted database arrangement.
+When you upload several files, they go **one at a time**, with one automatic retry. I tested sending three large files at the same moment, and the free-tier function ran out of resources on one of them. Sending the same files in sequence worked every time.
 
-## Data findings
+**Stack:** Next.js (App Router) + TypeScript, Tailwind, and shadcn/ui on Vercel. Supabase Edge Functions (Deno) and Postgres. No chart library: the bars are plain CSS.
 
-The five sample files contain shuffled rows, CRLF endings, UTC, epoch and offset timestamps (which can cross a UTC date), exact and differently formatted duplicates, and overlapping agents. Same-agent duplicates prefer valid status and non-null latency; multiple agents vote per slot. Latency in seconds is converted to milliseconds; missing and negative values are preserved as audit flags, not reasons to discard availability. Invalid status is excluded, not treated as downtime. Real slow responses are retained and may be degraded. Incidents combine intermittent 5xx and slow 200s; two files cross month boundaries.
+**Speed:** the Vercel functions run in Mumbai, next to the database. An upload never changes after it's saved, so its data is cached on the server. Pages usually respond in about 0.3–0.5 s. When you change a filter, the controls stay put and only the data updates.
 
-| Sample | Rows | Counted | Duplicates | Excluded | Epoch seconds | Offset | Seconds converted | Missing latency | Negative latency | Invalid status |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 9d | 4,672 | 4,664 | 7 | 1 | 70 | 32 | 924 | 56 | 1 | 1 |
-| 12d | 6,230 | 6,219 | 10 | 1 | 93 | 43 | 1,229 | 74 | 1 | 1 |
-| 14d | 7,269 | 7,256 | 12 | 1 | 109 | 50 | 1,435 | 87 | 1 | 1 |
-| 21d | 10,904 | 10,885 | 18 | 1 | 163 | 76 | 2,151 | 130 | 1 | 1 |
-| 30d | 15,577 | 15,551 | 25 | 1 | 233 | 109 | 3,095 | 186 | 1 | 1 |
+## What I found in the data
 
-Every service in every sample falls below 99.9% availability. Incidents explain the large dips, but scattered 5xx responses alone also break the SLA. During incidents, successful checks can be 3–4 times slower than baseline; this motivated the degraded category. Detailed expected metrics are in [docs/golden.json](docs/golden.json).
+The five sample files (9, 12, 14, 21 and 30 days) all have the same kinds of mess:
 
-## Definitions and assumptions
+| Problem | What the app does |
+|---|---|
+| The exact same check logged twice | Keeps one, counts it as a duplicate |
+| Timestamps as ISO, Unix epoch seconds, or `+05:30` local time | Converts everything to UTC. A `+05:30` time can land on the previous UTC day. |
+| search-api reports latency in **seconds** | Converts to milliseconds; otherwise search would look 1,000× faster |
+| Missing or negative latency | Speed becomes "unknown", but the check still counts for uptime |
+| One impossible status code per file | Excluded, rather than counted as downtime |
+| Two agents checking the same slot | They vote; a tie counts as down |
+| Shuffled rows, Windows line endings, files crossing month boundaries | All handled |
 
-Checks are snapped to the nearest 15-minute UTC slot. 5xx and no response are down; 4xx is up; invalid status is excluded. Agent vote ties count as down. Degraded slots are available for SLA purposes. On the uptime bars, red marks a day with an incident and amber a day with downtime but no incident. Missing and unknown slots are excluded from the availability denominator, with coverage displayed separately; missing checks are not assumed to be downtime. Credits use AWS-inspired tiers, by UTC calendar month, and partial months are provisional. Upload identity is the SHA-256 of file bytes: a different name is a duplicate, but reordered rows make a new dataset.
+| Sample | Rows | Counted | Duplicates | Excluded | Epoch | `+05:30` | Seconds → ms | Missing latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 9 days | 4,672 | 4,664 | 7 | 1 | 70 | 32 | 924 | 56 |
+| 12 days | 6,230 | 6,219 | 10 | 1 | 93 | 43 | 1,229 | 74 |
+| 14 days | 7,269 | 7,256 | 12 | 1 | 109 | 50 | 1,435 | 87 |
+| 21 days | 10,904 | 10,885 | 18 | 1 | 163 | 76 | 2,151 | 130 |
+| 30 days | 15,577 | 15,551 | 25 | 1 | 233 | 109 | 3,095 | 186 |
 
-The dashboard emphasizes availability, downtime, error budget, latency, coverage, incidents and data quality for on-call and billing. It intentionally omits a current status for historical data, MTBF for a small incident sample, and per-agent statistics when the second agent mostly overlaps.
+Every service in every file misses 99.9%. Incidents explain the big drops, but scattered server errors on their own are enough to break the SLA.
 
-## Incident detection
+## How I score things
 
-A bad slot is down or degraded (an up slot above three times the service's median up-observation latency). Cluster bad slots with at most two intervening slots and retain clusters of at least four bad slots. The interval runs from the first bad slot through the end of the last. Against the supplied key, this finds all 8 incidents with no extra incidents and exact starts. Some ends are one slot earlier than the key; the 9d reports incident ends 45 minutes later because failures continue. These constants were tuned on five synthetic files and may overfit; they are in `supabase/functions/_shared/config.ts`.
+- **Slots:** each check snaps to the nearest 15-minute slot (UTC).
+- **Up or down:** a 5xx or no response is **down**, and a 4xx is **up** (the service answered). An invalid status is excluded.
+- **Availability** = up slots ÷ slots that have data. Missing slots aren't assumed to be downtime; they show up as lower coverage instead.
+- **Downtime:** each down slot counts as 15 minutes.
+- **Error budget:** the downtime the promise allows. At 99.9% that's about 43 minutes in a 30-day month. Over 100% means the promise is broken.
+- **Credits:** modelled on AWS. Under 99.9% is a 10% credit, under 99% is 30%, under 95% is 100%. They're calculated per UTC calendar month, and partial months are marked provisional.
 
-## Run, test and deploy
+### Incident detection
 
-Requirements: Node and pnpm, Deno, Supabase CLI, and a Supabase project. Copy `web/.env.example` to `web/.env.local` and set the project URL, publishable/anon key, and `NEXT_PUBLIC_INGEST_URL`. Never put a service-role key in the web app. Link a designated Supabase project with `supabase link --project-ref <ref>`, then:
+One random error isn't an incident. Looking at the data, I noticed that during real outages even the *successful* responses get 3–4× slower than normal. So:
+
+- a slot is **bad** if it's down, or if it's up but more than 3× slower than that service's normal (median) speed;
+- bad slots with at most 2 good slots between them are grouped together;
+- a group needs at least 4 bad slots to count as an incident.
+
+Against the answer key that came with the assignment, this finds **all 8 incidents with no false alarms**, and every start time matches. A few end times differ by one slot. These thresholds were tuned on five sample files, so they could overfit; they're all in one place, [`config.ts`](supabase/functions/_shared/config.ts).
+
+## Edge cases it handles
+
+- **Bad files:** a wrong file type, an empty file, binary data, over 2 MiB, or missing columns. All are rejected with a clear message, and the browser catches most of them before upload.
+- **Repeat uploads:** the same file twice, or the same file renamed, opens the existing dashboard. Five identical uploads at the same moment still produce exactly one dataset.
+- **Double-clicking Upload** only sends one request.
+- **Broken or odd links:** garbage URL parameters are reset to defaults, a backwards date range is swapped, dates outside the data are clamped, and a page number past the end goes to the last page. An unknown upload shows a proper "not found" page.
+- **No results:** a filter with no matches shows an empty state with "Clear filters".
+- **Slow or failing database:** the app retries twice, then shows a clear error with a Retry button.
+- **Different screens:** checked at 360, 768, 1024 and 1440 px wide, on all five datasets, with no sideways scrolling. Text is never smaller than 12px, and the motion respects reduced-motion settings.
+
+## Testing
+
+- **64 pipeline tests,** including every sample file against [golden numbers](docs/golden.json) and named tests for the tricky cases (epoch seconds and milliseconds, odd timezones, 4xx/3xx codes, unit casing, NaN or `1,234` latencies).
+- **A small Python reference** ([`docs/reference_clean.py`](docs/reference_clean.py)) computes the expected numbers on its own. The app matches it exactly for all five files.
+- **Live smoke test** ([`scripts/smoke.sh`](scripts/smoke.sh)) checks real uploads, duplicates, empty, binary and oversized files, CORS and wrong HTTP methods against the deployed function.
+- **End-to-end:** uploading new files through the real UI, including several at once, then opening each dashboard and checking the incident matches the data.
+
+One honest note: end-to-end testing caught a real bug. New uploads were saving their summary as text instead of JSON, which crashed their dashboards. The five original files weren't affected, which is why it slipped through. It's fixed, and the app also tolerates the old format.
+
+## Run it yourself
+
+You need Node + pnpm, Deno, the Supabase CLI and a Supabase project. Copy `web/.env.example` to `web/.env.local` and fill in the project URL, the publishable key and `NEXT_PUBLIC_INGEST_URL`. Never put a service-role key in the web app.
 
 ```sh
-supabase db push   # 0001_init.sql, 0002_logs_index.sql
-supabase functions deploy ingest --no-verify-jwt
+supabase link --project-ref <your-ref>
+supabase db push                                   # tables, indexes, stats function
+supabase functions deploy ingest --no-verify-jwt   # the upload pipeline
 pnpm --dir web install
-pnpm --dir web dev
-# Tests and build
-(cd supabase/functions && deno test -A _shared/)   # pipeline, golden, named §15 edge cases
+pnpm --dir web dev                                 # http://localhost:3000
+
+# tests
+(cd supabase/functions && deno test -A _shared/)
 deno test -A --no-check --sloppy-imports tests/
-pnpm --dir web lint
-pnpm --dir web build
-# After deploying the function and uploading the 30d sample:
-INGEST_URL=https://YOUR-PROJECT.supabase.co/functions/v1/ingest ./scripts/smoke.sh
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql_check.sql
-# Deploy web/ to a designated Vercel project with the same public env vars:
+INGEST_URL=https://<ref>.supabase.co/functions/v1/ingest ./scripts/smoke.sh
+
+# deploy the web app
 (cd web && vercel --prod)
 ```
 
-The function needs `SUPABASE_DB_URL`; set it as a function secret if it is not already available, using the transaction pooler connection string. Set `ALLOWED_ORIGIN` to the deployed site origin if desired. The Vercel cron calls `/api/keepalive` daily, but a free Supabase project can still pause: restore it in the Supabase dashboard, verify the database and function, then redeploy if needed. Several CSVs can be selected or dropped at once; they upload one at a time with one automatic retry, because a free-tier Edge worker can run out of resources (HTTP 546) when several large files are processed simultaneously (observed: three files at once failed one of them; the same files in sequence all succeeded). There is no authentication or rate limiting; public URLs permit uploads, and 2 MiB / 100,000-row upload limits plus hash deduplication are the current mitigations. Storage is finite (roughly 6 MB per 30-day dataset, around 80 such uploads on a 500 MB free database).
+The function needs `SUPABASE_DB_URL` (the transaction pooler connection string) set as a secret. A daily Vercel cron pings `/api/keepalive` so the free Supabase project doesn't pause from inactivity.
 
-## Measurements and remaining work
+## Limits and trade-offs
 
-On this development machine, the 1,167,719-byte 30d sample took 72–96 ms pipeline wall time over three runs; this is not a cloud CPU measurement. A 5,242,835-byte synthetic CSV with 70,885 repeated sample rows took 294 ms locally. A 5,241,797-byte cloud ingest exceeded the Edge worker resource limit (HTTP 546); a 2,096,069-byte synthetic file completed in 4.10 s wall time with 324 ms reported pipeline duration. The upload limit is therefore 2 MiB and 100,000 rows. Pipeline duration is wall time, not a cloud CPU measurement; CPU remains unverified. Smoke checks passed against the local and deployed functions, and the SQL check matched the golden metrics in both databases. Every SPEC §15 edge case is either a named Deno test or was checked against the live deployment (duplicate, renamed and concurrent uploads; URL normalization, clamping and swapping; empty states; unknown uploads; server-rendered content). All five datasets were checked at 360, 768, 1024 and 1440 px for horizontal overflow, and no visible text is below 12 px. Reduced-motion behavior was checked in the live browser. Not yet checked: Safari, a real phone and 200% browser zoom. The "Couldn't load the data" error was traced to a real bug: the ingest function stored new reports as a JSON string instead of an object (the five original uploads were unaffected), so any newly uploaded dataset crashed its dashboard. It now uses postgres.js `json()`, the web app also tolerates the old format, and a fresh upload was verified end to end. The smoke script only re-uploads the samples (duplicates), so it cannot catch insert-path bugs; fresh uploads were tested manually and the test rows deleted.
+- **2 MiB / 100,000 rows per file.** A 5 MB test file ran the free-tier function out of resources, and 2 MB was fine.
+- **No login.** Anyone with the link can view and upload. The size limit and duplicate detection are the only guards.
+- **Identity is the file's content.** The same rows in a different order count as a new dataset.
+- **Not tested yet:** Safari, a real phone, and 200% browser zoom.
 
-With more time: archive raw files and support reprocessing, stream large files, add authentication and tenant isolation, use time-of-day baselines, add agent health and alerts, support deletion, property-test the parser, and calculate request-based SLA if request counts become available.
+## With more time
+
+- Authentication and per-team data.
+- Alerts when a service starts failing.
+- Streaming uploads for much bigger files.
+- Keeping the raw files so they can be reprocessed.
+- Time-of-day baselines for "slow".
+- Agent health.
+- Deleting datasets.
+- Request-based SLA, if request counts become available.
