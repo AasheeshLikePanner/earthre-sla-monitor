@@ -2,7 +2,7 @@
 // embeds a copy of it so any stored result can be reproduced.
 //
 // The incident thresholds were tuned on the five synthetic sample files
-// (8/8 incidents, 0 false positives). See SPEC §7 and README §5.
+// (8/8 incidents, 0 false positives). See "Incident detection" in the README.
 
 export const SLOT_SECONDS = 900;
 export const SLA_TARGET = 99.9;

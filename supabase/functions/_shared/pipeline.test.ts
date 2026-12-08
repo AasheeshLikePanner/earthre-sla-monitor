@@ -1,4 +1,4 @@
-// Pipeline tests: golden files, the incident answer key, and the §15 edge
+// Pipeline tests: golden files, the incident answer key, and the edge
 // fixtures. Run with: deno test --allow-read --allow-net _shared/
 import {
   assert,
@@ -218,7 +218,7 @@ Deno.test("answer key: 8/8 incidents, 0 false positives", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// §15 file / transport fixtures
+// file / transport fixtures
 // ---------------------------------------------------------------------------
 
 Deno.test("E-01: 0-byte and whitespace-only files are file_empty", () => {
@@ -362,7 +362,7 @@ Deno.test("E-28/E-29: hostile text and long ids are stored verbatim", () => {
 });
 
 // ---------------------------------------------------------------------------
-// §15 timestamp fixtures
+// timestamp fixtures
 // ---------------------------------------------------------------------------
 
 Deno.test("E-30..E-35: timestamp formats and flags", () => {
@@ -456,7 +456,7 @@ Deno.test("E-40b: hour/minute/second/offset bounds are enforced", () => {
 });
 
 // ---------------------------------------------------------------------------
-// §15 status / latency fixtures
+// status / latency fixtures
 // ---------------------------------------------------------------------------
 
 Deno.test("E-50: 999 -> excluded invalid_status, slot unknown", () => {
@@ -544,7 +544,7 @@ Deno.test("a positive latency exceeds a valid zero baseline", () => {
 });
 
 // ---------------------------------------------------------------------------
-// §15 duplicate / agent fixtures
+// duplicate / agent fixtures
 // ---------------------------------------------------------------------------
 
 Deno.test("E-70: an exact duplicate is removed", () => {
@@ -632,7 +632,7 @@ Deno.test("E-77: same agent 200 + 503 -> winner flagged same_agent_conflict", ()
 });
 
 // ---------------------------------------------------------------------------
-// §15 coverage / SLA fixtures
+// coverage / SLA fixtures
 // ---------------------------------------------------------------------------
 
 Deno.test("E-80: a 2-hour gap yields 8 missing slots and no downtime", () => {

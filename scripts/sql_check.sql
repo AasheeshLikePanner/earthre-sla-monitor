@@ -1,5 +1,5 @@
 -- SQL check: dashboard_stats on the 30-day upload must reproduce the golden
--- availability, p95 and incident counts (SPEC §10).
+-- availability, p95 and incident counts (matches docs/golden.json).
 -- Run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql_check.sql
 do $$
 declare

@@ -1,4 +1,4 @@
-"""Reference implementation of the cleaning + SLA rules in SPEC.md.
+"""Reference implementation of the cleaning + SLA rules (independent check for the TypeScript pipeline).
 Not production code. It exists so the implementation can be checked against
 known-good numbers.  Run:  python3 -I docs/reference_clean.py <csv> [<csv>...]
 Prints the golden JSON the TypeScript pipeline must reproduce exactly.

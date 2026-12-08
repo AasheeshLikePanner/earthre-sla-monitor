@@ -1,4 +1,4 @@
-// Named tests for SPEC §15 edge cases not already covered in pipeline.test.ts.
+// Named tests for edge cases not already covered in pipeline.test.ts.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0";
 import { runPipeline, type CheckRecord } from "./pipeline.ts";
 
