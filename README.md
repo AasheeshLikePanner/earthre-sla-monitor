@@ -1,6 +1,7 @@
 # SLA Monitor
 
-**Live app:** https://earthre-sla-monitor-seven.vercel.app
+**Live app:** https://earthre-sla-monitor-seven.vercel.app · **Last verified live:** 2026-12-08
+**Demo video:** https://aasheesh01.neetorecord.com/watch/f5b562462b19fe4d4b8a
 
 You upload a CSV of health checks and get a dashboard that tells you three things: how reliable each service was, when it broke, and how much SLA credit is owed.
 
@@ -17,6 +18,7 @@ So the job is to clean the data properly, score it honestly, and show the result
 ## What you can do in the app
 
 - **Upload one or more CSVs.** Each file becomes its own dataset and its own dashboard. Uploading the same file again is detected by a fingerprint of its content, so you won't get duplicates.
+- **Collapse the stats.** Everything above the logs is one Summary section you can fold away, so the logs get the whole screen.
 - **See the headline first.** A banner such as "5 of 5 services are below the 99.9% SLA", then cards for the worst service, total downtime, incident count and how many rows had to be fixed.
 - **Scan each service.** One row per service with a bar per day: green is healthy, amber is downtime without an incident, red is a real incident. Hover a bar for that day's numbers, or click it to zoom in. The row also shows availability, error budget (how much downtime the promise allows), downtime, incidents and response times (p50 / p95).
 - **See the actual outages.** Each incident has its start, end, length and the number of failed and slow slots, plus a link straight to the log rows behind it.
@@ -45,6 +47,11 @@ So the job is to clean the data properly, score it honestly, and show the result
 5. **The dashboard reads back** through read-only queries and one SQL function that computes the stats for any date range or service.
 
 When you upload several files, they go **one at a time**, with one automatic retry. I tested sending three large files at the same moment, and the free-tier function ran out of resources on one of them. Sending the same files in sequence worked every time.
+
+**Why these pieces**
+- **Supabase Edge Function** as the cloud function: it's a real deployed serverless function on the free tier. It's also next to the database and can write everything in one transaction. I ruled out Cloudflare Workers because their free CPU limit (10 ms) is too small to parse a 1 MB CSV. I ruled out AWS Lambda because it needs a credit card.
+- **Postgres (Supabase)** as the database: the data is relational (uploads → checks → slots → incidents), I need transactions, and the stats are easiest as SQL aggregates. A read-only security policy lets the dashboard query it safely with the public key.
+- **Next.js on Vercel** for the UI: free hosting, server-rendered pages so the numbers are there on first load, and filters kept in the URL.
 
 **Stack:** Next.js (App Router) + TypeScript, Tailwind, and shadcn/ui on Vercel. Supabase Edge Functions (Deno) and Postgres. No chart library: the bars are plain CSS.
 
@@ -92,6 +99,25 @@ One random error isn't an incident. Looking at the data, I noticed that during r
 - a group needs at least 4 bad slots to count as an incident.
 
 Against the answer key that came with the assignment, this finds **all 8 incidents with no false alarms**, and every start time matches. A few end times differ by one slot. These thresholds were tuned on five sample files, so they could overfit; they're all in one place, [`config.ts`](supabase/functions/_shared/config.ts).
+
+## Assumptions and choices
+
+The brief left some things open, so here's what I decided and why.
+
+- **Which stats to show.** I picked what someone on call or in billing actually needs:
+  - Is anything broken, and how badly? The banner, plus the worst service.
+  - How much downtime, and is the error budget gone?
+  - When exactly did it break? Incidents, with links to the logs.
+  - What do we owe? Monthly credits.
+  - Can I trust these numbers? The data quality counts.
+
+  I left out a "current status" (the data is historical), MTBF (too few incidents to be meaningful) and per-agent stats (the second agent mostly overlaps the first).
+- **Each upload is its own dataset.** The sample files overlap in time, so merging them would double-count.
+- **A missing check isn't downtime.** If a slot has no data, it's excluded and shown as lower coverage. Otherwise a monitoring gap would look like an outage.
+- **4xx counts as up.** The service answered; a client error isn't the provider's outage.
+- **Slow but successful counts as up for the SLA,** but it still helps detect incidents.
+- **Credits use AWS-style tiers per UTC calendar month.** The brief only says 99.9%, so I picked a common real-world scheme.
+- **Duplicates are matched by file content (SHA-256), not by name.**
 
 ## Edge cases it handles
 
