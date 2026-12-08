@@ -66,7 +66,10 @@ const fetchUpload = unstable_cache(
       db().from("uploads").select("*").eq("id", id).maybeSingle(),
     );
     if (error) throw new Error(error.message);
-    return (data as Upload | null) ?? null;
+    const upload = (data as Upload | null) ?? null;
+    // Defensive: an older ingest stored the report as a JSON *string*.
+    if (upload && typeof upload.report === "string") upload.report = JSON.parse(upload.report);
+    return upload;
   },
   ["upload"],
   { revalidate: 3600 },

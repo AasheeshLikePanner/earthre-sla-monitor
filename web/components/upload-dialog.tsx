@@ -27,7 +27,7 @@ export function UploadDialog() {
         </button>
       </DialogTrigger>
       <DialogContent
-        className="gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#1a1a1a] p-0 sm:max-w-[460px]"
+        className="min-w-0 gap-0 overflow-hidden rounded-2xl [&>*]:min-w-0 border-white/10 bg-[#1a1a1a] p-0 sm:max-w-[460px]"
         onClickCapture={(e) => {
           if ((e.target as HTMLElement).closest("a")) setOpen(false);
         }}

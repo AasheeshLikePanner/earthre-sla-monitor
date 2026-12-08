@@ -20,6 +20,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Button, ButtonLink } from "./ui/button";
+import { BatchUpload } from "./batch-upload";
 import { Badge } from "./ui/badge";
 import { flagLabel } from "@/lib/flags";
 import {
@@ -182,6 +183,8 @@ export function UploadForm({
     uploadedAt?: string;
   } | null>(null);
   const [announce, setAnnounce] = useState("");
+  // several files chosen at once: handled by BatchUpload (one at a time)
+  const [batch, setBatch] = useState<File[] | null>(null);
 
   useEffect(() => {
     return () => xhrRef.current?.abort();
@@ -218,6 +221,21 @@ export function UploadForm({
       setPhase("selected");
     },
     [],
+  );
+
+  const takeFiles = useCallback(
+    (list: FileList | null | undefined) => {
+      const files = list ? Array.from(list) : [];
+      if (files.length > 1) {
+        setInlineError(null);
+        setSelected(null);
+        setPhase("idle");
+        setBatch(files.slice(0, 10));
+        return;
+      }
+      void choose(files[0]);
+    },
+    [choose],
   );
 
   const openPicker = useCallback(() => {
@@ -258,10 +276,9 @@ export function UploadForm({
       e.preventDefault();
       dragDepth.current = 0;
       setDragging(false);
-      const file = e.dataTransfer.files?.[0];
-      void choose(file);
+      takeFiles(e.dataTransfer.files);
     },
-    [choose],
+    [takeFiles],
   );
 
   const upload = useCallback(() => {
@@ -400,7 +417,20 @@ export function UploadForm({
           {announce}
         </div>
 
-        {phase === "success" && result ? (
+        {batch ? (
+          <BatchUpload
+            files={batch}
+            precheck={async (f) => {
+              const r = await precheck(f);
+              return r.ok ? { ok: true } : { ok: false, message: r.message };
+            }}
+            onReset={() => {
+              setBatch(null);
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+            onCancel={onCancel}
+          />
+        ) : phase === "success" && result ? (
           <div className={compact ? "p-5 sm:p-6" : ""}><SuccessCard result={result} onReset={reset} /></div>
         ) : phase === "error" && failure ? (
           <div className={compact ? "p-5 sm:p-6" : ""}><ErrorCard
@@ -415,17 +445,18 @@ export function UploadForm({
               ref={inputRef}
               type="file"
               accept=".csv,text/csv"
+              multiple
               className="sr-only"
               tabIndex={-1}
               aria-hidden="true"
               disabled={busy}
-              onChange={(e) => void choose(e.target.files?.[0])}
+              onChange={(e) => takeFiles(e.target.files)}
             />
 
             {!selected ? <div
               role="button"
               tabIndex={busy ? -1 : 0}
-              aria-label="Upload a CSV: drop a file, or press Enter to browse"
+              aria-label="Upload CSVs: drop one or more files, or press Enter to browse"
               aria-disabled={busy}
               onClick={openPicker}
               onKeyDown={onKeyDown}
@@ -441,7 +472,7 @@ export function UploadForm({
             >
               <UploadCloud className={`mb-3 size-6 ${dragging ? "text-focus" : "text-text-2"}`} aria-hidden />
               <p className="text-[14px] font-medium text-text-1">
-                {dragging ? "Release to upload" : "Drop a CSV here"}
+                {dragging ? "Release to upload" : "Drop CSV files here"}
               </p>
               <p className="mt-1 text-[12px] text-text-3">
                 or <span className="text-text-1 underline decoration-white/30 underline-offset-4 group-hover:decoration-white/70">browse</span> · up to 2 MiB

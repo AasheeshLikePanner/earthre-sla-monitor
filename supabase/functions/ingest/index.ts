@@ -190,7 +190,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
             (id, filename, sha256, size_bytes, period_start, period_end, report)
           values
             (${uploadId}, ${filename}, ${sha256}, ${bytes.length},
-             ${report.period_start}, ${report.period_end}, ${JSON.stringify(report)}::jsonb)
+             ${report.period_start}, ${report.period_end}, ${tx.json(report as never)})
         `;
 
         for (const part of chunk(checkRows, 2000)) {
